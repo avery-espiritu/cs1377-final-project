@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+@font-face { font-family: 'DM Sans:Medium'; src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2'); font-weight: 500; font-style: normal; }
+@font-face { font-family: 'DM Sans:Regular'; src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'DM Sans:SemiBold'; src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2'); font-weight: 600; font-style: normal; }
+@font-face { font-family: 'Mulish:Medium'; src: url('https://static.figma.com/font/Mulish_wght__1') format('woff2'); font-weight: 500; font-style: normal; }
+@font-face { font-family: 'Newsreader:Bold'; src: url('https://static.figma.com/font/Newsreader_opsz_wght__1') format('woff2'); font-weight: 700; font-style: normal; }
+
+@theme {
+  --font-heading: 'Newsreader:Bold', Georgia, serif;
+  --font-copy: 'DM Sans:Medium', sans-serif;
+  --font-regular: 'DM Sans:Regular', sans-serif;
+  --font-strong: 'DM Sans:SemiBold', sans-serif;
+  --font-badge: 'Mulish:Medium', sans-serif;
+  --color-ink: #3c3c7a;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
