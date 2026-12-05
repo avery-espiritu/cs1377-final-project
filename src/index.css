@@ -1,18 +1,76 @@
 @import 'tailwindcss';
 
-@font-face { font-family: 'DM Sans:Medium'; src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2'); font-weight: 500; font-style: normal; }
-@font-face { font-family: 'DM Sans:Regular'; src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2'); font-weight: 400; font-style: normal; }
-@font-face { font-family: 'DM Sans:SemiBold'; src: url('https://static.figma.com/font/DMSans_opsz_wght__1') format('woff2'); font-weight: 600; font-style: normal; }
-@font-face { font-family: 'Mulish:Medium'; src: url('https://static.figma.com/font/Mulish_wght__1') format('woff2'); font-weight: 500; font-style: normal; }
-@font-face { font-family: 'Newsreader:Bold'; src: url('https://static.figma.com/font/Newsreader_opsz_wght__1') format('woff2'); font-weight: 700; font-style: normal; }
-
 @theme {
-  --font-heading: 'Newsreader:Bold', Georgia, serif;
-  --font-copy: 'DM Sans:Medium', sans-serif;
-  --font-regular: 'DM Sans:Regular', sans-serif;
-  --font-strong: 'DM Sans:SemiBold', sans-serif;
-  --font-badge: 'Mulish:Medium', sans-serif;
-  --color-ink: #3c3c7a;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+
+  /* Core */
+  --color-primary: #4f46e5;
+  --color-primary-dark: #3730a3;
+  --color-primary-soft: #eef0ff;
+  --color-primary-tint: #f4f4ff;
+  --color-ink: #18181f;
+  --color-ink-secondary: #45455a;
+  --color-ink-body: #2a2a36;
+  --color-muted: #5e5e6e;
+  --color-surface: #f7f7fb;
+  --color-line: #eaeaf2;
+  --color-border: #d4d4e0;
+  --color-disabled: #c7c7d6;
+  --color-card-border: #e6e6ee;
+  --color-track: #ececf3;
+  --color-field: #dcdce6;
+  --color-chip: #f1f1f6;
+  --color-field-faint: #e8e8ef;
+  --color-placeholder: #b8b8cc;
+  --color-on-dark-muted: #c4c4d4;
+
+  /* Answer feedback */
+  --color-correct: #1f6b45;
+  --color-correct-bg: #e3f3ea;
+  --color-correct-ink: #14472e;
+  --color-incorrect: #a23b1c;
+  --color-incorrect-bg: #fbe9e3;
+  --color-incorrect-ink: #6e2410;
+
+  /* Welcome screen */
+  --color-welcome-navy: #3d3b78;
+  --color-welcome-panel: #c7cde8;
+  --color-welcome-card: #e3e7f5;
+  --color-welcome-ink: #22214a;
+  --color-welcome-ink-secondary: #2e2d5c;
+  --color-welcome-disabled: #8e92bc;
+
+  /* Points + leaderboard condition */
+  --color-leaderboard-chip: #fff1dc;
+  --color-leaderboard-ink: #7a3e00;
+  --color-leaderboard-card: #fff8ec;
+  --color-leaderboard-card-border: #f1d3a6;
+  --color-leaderboard-body: #5e4a33;
+  --color-leaderboard-you: #9a4d00;
+  --color-leaderboard-badge: #ffe2b8;
+
+  /* Quests + badges condition */
+  --color-quests-chip: #e6eefa;
+  --color-quests-ink: #1f4a8a;
+  --color-quests-card: #f2f6fc;
+  --color-quests-card-border: #c9d8ef;
+  --color-quests-body: #3e4f66;
+  --color-quests-accent: #2f63b0;
+  --color-quests-medal: #eef1f5;
+  --color-quests-medal-idle: #5b6b80;
+  --color-quests-medal-dash: #8a9ab0;
+  --color-quests-badge: #d9e5f7;
+
+  /* Timer + score condition */
+  --color-timed-chip: #f1e8fa;
+  --color-timed-ink: #5b2a86;
+  --color-timed-card: #f8f3fc;
+  --color-timed-card-border: #dcc8ee;
+  --color-timed-body: #4a3a58;
+  --color-timed-bar: #7a44a8;
+  --color-timed-track: #e7daf3;
+  --color-timed-badge: #e9dcf5;
 }
 
 @layer base {
@@ -21,8 +79,25 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
-    outline: 2px solid currentColor;
+  body {
+    margin: 0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  a {
+    color: var(--color-primary);
+  }
+
+  a:hover {
+    color: var(--color-primary-dark);
+  }
+
+  /* tabindex="-1" marks headings that receive focus programmatically on screen changes; they need no ring. */
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+    outline: 3px solid var(--color-primary);
     outline-offset: 2px;
   }
 
