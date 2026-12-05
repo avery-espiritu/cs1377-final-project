@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { diagnosticQuestions, recallQuestions } from './quizQuestions.ts'
 
+import { ready } from './firebase.ts';
+ready.then((c) => console.log('signed in as', c.user.uid));
+
 const material = [
   { title: 'Causes of War', lesson: 'In 1932, emus moving through Western Australia entered agricultural districts, damaging wheat crops and fences. Farmers appealed to the government for help.', takeaway: 'Crop damage led farmers to request government assistance.' },
   { title: 'War Tactics', lesson: 'The government sent soldiers equipped with Lewis guns. The emus scattered into smaller groups when approached, making them difficult to target.', takeaway: 'The birds’ tendency to scatter made the operation ineffective.' },
