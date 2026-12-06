@@ -1,5 +1,5 @@
 import type { DocumentData, Timestamp } from 'firebase/firestore'
-import type { Condition, ScreenId, StudyState } from './types.ts'
+import type { Condition, LessonAnswer, QuizRetake, ScreenId, StudyState } from './types.ts'
 
 function millis(value: unknown, fallback: number) {
   if (typeof value === 'number') return value
@@ -29,11 +29,20 @@ export function stateFromDoc(data: DocumentData): { state: StudyState; finished:
       preScore: data.preScore ?? 0,
       postScore: data.postScore ?? 0,
       guessCount: data.guessCount ?? null,
-      lessonAnswers: data.lessonAnswers ?? [],
+      lessonAnswers: normalizeLessonAnswers(data.lessonAnswers),
+      quizRetakes: (data.quizRetakes ?? []) as QuizRetake[],
       rereads: data.rereads ?? [],
       survey: data.survey ?? {},
       surveyMs: data.surveyMs ?? null,
       completionCode: data.completionCode ?? '',
     },
   }
+}
+
+function normalizeLessonAnswers(raw: unknown): LessonAnswer[] {
+  if (!Array.isArray(raw)) return []
+  return raw.map(answer => {
+    const row = answer as LessonAnswer
+    return { ...row, attempt: typeof row.attempt === 'number' ? row.attempt : 1 }
+  })
 }

@@ -13,6 +13,7 @@ export type ParticipantProgress = {
   postScore: number
   guessCount: number | null
   lessonAnswers: StudyState['lessonAnswers']
+  quizRetakes: StudyState['quizRetakes']
   rereads: StudyState['rereads']
   survey: StudyState['survey']
   surveyMs: number | null
@@ -42,6 +43,7 @@ export function progressFields(state: StudyState, game: Record<string, unknown> 
     postScore: state.postScore,
     guessCount: state.guessCount,
     lessonAnswers: state.lessonAnswers,
+    quizRetakes: state.quizRetakes,
     rereads: state.rereads,
     survey: state.survey,
     surveyMs: state.surveyMs,

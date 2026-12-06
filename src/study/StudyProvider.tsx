@@ -7,6 +7,7 @@ import { buildFlow, nextScreen } from './flow.ts'
 import { flushEvents, logEvent, startLogging, stopLogging } from './log.ts'
 import { getDoc } from 'firebase/firestore'
 import { participantRef, saveFinished } from './persist.ts'
+import { currentAttempt } from './progress.ts'
 import { createInitialState, studyReducer } from './reducer.ts'
 import { stateFromDoc } from './resume.ts'
 import { useSessionEffects } from './useSessionEffects.ts'
@@ -33,6 +34,7 @@ type StudyApi = {
   answerTest: (phase: 'pre' | 'post', answer: { itemId: string; choice: number; ms: number }) => void
   setGuessCount: (count: number) => void
   answerLesson: (answer: { topic: TopicNumber; itemId: string; choice: number | null; ms: number }) => void
+  retakeQuiz: (topic: TopicNumber) => void
   submitSurvey: (survey: { answers: Record<string, number | string>; ms: number }) => Promise<void>
   restore: (state: StudyState) => void
   /** Dig jumps call this so restores never touch Firestore. */
@@ -181,13 +183,17 @@ export function StudyProvider({ children }: { children: ReactNode }) {
       },
       setGuessCount: count => dispatch({ type: 'guessCount', count }),
       answerLesson: answer => {
+        const attempt = currentAttempt(state, answer.topic)
         dispatch({ type: 'answerLesson', ...answer })
         logEvent(answer.choice === null ? 'skip' : 'answer', {
           screen: state.screen,
           topic: answer.topic,
           itemId: answer.itemId,
-          data: { choice: answer.choice, ms: answer.ms },
+          data: { choice: answer.choice, ms: answer.ms, attempt },
         })
+      },
+      retakeQuiz: topic => {
+        dispatch({ type: 'retakeQuiz', topic, at: Date.now() })
       },
       submitSurvey,
       restore: restored => dispatch({ type: 'restore', state: restored }),

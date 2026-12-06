@@ -8,7 +8,14 @@ export const QUIZ: LessonQuestion[][] = [
       question: 'What is an emu?',
       options: ['A small bird that can fly', 'A large bird that can fly', 'A small flightless bird', 'A large flightless bird'],
       correct: 3,
-      explanation: 'Emus are large flightless birds, up to about 1.9 m tall.',
+      explanation: 'Emus are large flightless birds native to Australia.',
+    },
+    {
+      id: 't1-q5',
+      question: 'During what year did the Great Emu War take place?',
+      options: ['1932', '1929', '1942', '1936'],
+      correct: 0,
+      explanation: 'The Great Emu War took place in 1932.',
     },
     {
       id: 't1-q2',
@@ -49,7 +56,7 @@ export const QUIZ: LessonQuestion[][] = [
     },
     {
       id: 't2-q3',
-      question: 'About how fast can an emu run?',
+      question: 'Around how fast can an emu run?',
       options: ['30 mph', '55 mph', '40 mph', '25 mph'],
       correct: 0,
       explanation: 'About 50 km/h (30 mph), faster than the army truck on rough ground.',

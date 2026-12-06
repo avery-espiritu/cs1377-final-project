@@ -39,7 +39,7 @@ export function Survey() {
   return (
     <Card>
       <div ref={ref}>
-        <Eyebrow>Last step · {page} of 2</Eyebrow>
+        <Eyebrow>Last step | {page} of 2</Eyebrow>
         <h1 className="m-0 mb-6 font-serif text-[30px] font-bold">{page === 1 ? 'A few questions about your experience' : 'A few more questions about this lesson'}</h1>
         <div className="mb-6 flex flex-col gap-6">
           {items.map(item =>

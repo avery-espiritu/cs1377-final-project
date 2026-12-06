@@ -3,7 +3,7 @@ import { QUIZ } from '../content/lessonQuiz.ts'
 import { POST_ORDER, TEST } from '../content/test.ts'
 import { generateCompletionCode } from './completionCode.ts'
 import { buildFlow } from './flow.ts'
-import { isTopicUnlocked } from './progress.ts'
+import { canRetakeQuiz, completedAttemptCount, isTopicUnlocked, topicAnswers } from './progress.ts'
 import { createInitialState, studyReducer } from './reducer.ts'
 import type { StudyAction } from './reducer.ts'
 import type { StudyState, TopicNumber } from './types.ts'
@@ -41,12 +41,42 @@ describe('test scoring', () => {
 describe('lesson quiz skips', () => {
   it('records a skip as skipped and not correct', () => {
     const state = run(start(), { type: 'answerLesson', topic: 1, itemId: 't1-q1', choice: null, ms: 900 })
-    expect(state.lessonAnswers).toEqual([{ topic: 1, itemId: 't1-q1', choice: null, correct: false, skipped: true, ms: 900 }])
+    expect(state.lessonAnswers).toEqual([{ topic: 1, attempt: 1, itemId: 't1-q1', choice: null, correct: false, skipped: true, ms: 900 }])
   })
 
   it('records a wrong answer as not skipped', () => {
     const state = run(start(), { type: 'answerLesson', topic: 1, itemId: 't1-q1', choice: 0, ms: 900 })
-    expect(state.lessonAnswers[0]).toMatchObject({ correct: false, skipped: false, choice: 0 })
+    expect(state.lessonAnswers[0]).toMatchObject({ attempt: 1, correct: false, skipped: false, choice: 0 })
+  })
+})
+
+describe('quiz retakes', () => {
+  it('allows up to 3 attempts and keeps every attempt’s answers', () => {
+    let state = answerTopic(start(), 1, () => 0)
+    expect(completedAttemptCount(state, 1)).toBe(1)
+    expect(canRetakeQuiz(state, 1)).toBe(true)
+
+    state = run(state, { type: 'retakeQuiz', topic: 1, at: 200 })
+    expect(state.screen).toBe('quiz-1')
+    expect(state.quizRetakes).toEqual([{ topic: 1, attempt: 2, at: 200 }])
+
+    state = answerTopic(state, 1)
+    expect(completedAttemptCount(state, 1)).toBe(2)
+    expect(topicAnswers(state, 1).every(a => a.attempt === 2)).toBe(true)
+    expect(state.lessonAnswers.filter(a => a.topic === 1)).toHaveLength(QUIZ[0].length * 2)
+
+    state = run(state, { type: 'retakeQuiz', topic: 1, at: 300 })
+    state = answerTopic(state, 1, () => 0)
+    expect(completedAttemptCount(state, 1)).toBe(3)
+    expect(canRetakeQuiz(state, 1)).toBe(false)
+    expect(run(state, { type: 'retakeQuiz', topic: 1, at: 400 }).quizRetakes).toHaveLength(2)
+  })
+
+  it('keeps topic 2 unlocked after a retake of topic 1', () => {
+    let state = answerTopic(start(), 1)
+    state = run(state, { type: 'retakeQuiz', topic: 1, at: 10 })
+    expect(isTopicUnlocked(state, 2)).toBe(true)
+    expect(run(state, { type: 'goTo', screen: 'quiz-1', at: 11 }).screen).toBe('quiz-1')
   })
 })
 

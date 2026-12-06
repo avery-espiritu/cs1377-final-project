@@ -3,20 +3,24 @@ import { Card, Eyebrow } from '../components/Card.tsx'
 import { QUIZ } from '../content/lessonQuiz.ts'
 import { TOPICS } from '../content/topics.ts'
 import { useGame } from '../game/useGame.ts'
-import { lessonScreen, topicAnswers, topicScore } from '../study/progress.ts'
+import { answersForAttempt, canRetakeQuiz, completedAttemptCount, lessonScreen, topicScore } from '../study/progress.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
+import { MAX_QUIZ_ATTEMPTS } from '../study/types.ts'
 import type { TopicNumber } from '../study/types.ts'
 
 export function TopicResults({ topic }: { topic: TopicNumber }) {
-  const { state, goTo, next } = useStudy()
+  const { state, goTo, next, retakeQuiz } = useStudy()
   const { TopicSummary } = useGame()
   const quiz = QUIZ[topic - 1]
-  const answers = topicAnswers(state, topic)
+  const attempt = completedAttemptCount(state, topic)
+  const answers = answersForAttempt(state, topic, attempt)
+  const retakesLeft = MAX_QUIZ_ATTEMPTS - attempt
+  const allowRetake = canRetakeQuiz(state, topic)
 
   return (
     <Card width="full">
       <Eyebrow>
-        Topic {topic} of {TOPICS.length} · Quiz complete
+        Topic {topic} of {TOPICS.length} | Quiz complete | Attempt {attempt} of {MAX_QUIZ_ATTEMPTS}
       </Eyebrow>
       <h1 className="m-0 mb-[18px] font-serif text-[30px] font-bold">
         You got {topicScore(state, topic)} of {quiz.length} right
@@ -39,9 +43,16 @@ export function TopicResults({ topic }: { topic: TopicNumber }) {
       </ul>
       {TopicSummary && <TopicSummary topic={topic} />}
       <div className="mt-5 flex flex-wrap justify-between gap-3">
-        <Button variant="secondary" onClick={() => goTo(lessonScreen('read', topic))}>
-          Review the reading
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={() => goTo(lessonScreen('read', topic))}>
+            Review the reading
+          </Button>
+          {allowRetake && (
+            <Button variant="secondary" onClick={() => retakeQuiz(topic)}>
+              Retake quiz{retakesLeft > 0 ? ` (${retakesLeft} left)` : ''}
+            </Button>
+          )}
+        </div>
         <Button onClick={next}>{topic < TOPICS.length ? `Continue to topic ${topic + 1}` : 'Go to the final quiz'}</Button>
       </div>
     </Card>

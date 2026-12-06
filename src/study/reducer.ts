@@ -1,7 +1,7 @@
 import { SCALE_LABELS, SHARED_SURVEY } from '../content/survey.ts'
 import { POST_ORDER, TEST } from '../content/test.ts'
 import { getGameLayer } from '../game/layers.ts'
-import { isTopicComplete, isTopicUnlocked, lessonScreen, nextLessonQuestion, parseLessonScreen } from './progress.ts'
+import { canRetakeQuiz, completedAttemptCount, currentAttempt, isQuizOpen, isTopicComplete, isTopicUnlocked, lessonScreen, nextLessonQuestion, parseLessonScreen } from './progress.ts'
 import type { AboutAnswer, Condition, ScreenId, StudyState, TopicNumber } from './types.ts'
 
 export type StudyAction =
@@ -11,6 +11,7 @@ export type StudyAction =
   | { type: 'answerTest'; phase: 'pre' | 'post'; itemId: string; choice: number; ms: number }
   | { type: 'guessCount'; count: number }
   | { type: 'answerLesson'; topic: TopicNumber; itemId: string; choice: number | null; ms: number }
+  | { type: 'retakeQuiz'; topic: TopicNumber; at: number }
   /** Scale answers arrive as 1-4 from the UI; they are stored as SCALE_LABELS strings. */
   | { type: 'survey'; answers: Record<string, number | string>; ms: number }
   | { type: 'assign'; condition: Condition; at: number }
@@ -29,6 +30,7 @@ export function createInitialState({ now, completionCode, condition = 'control' 
     postScore: 0,
     guessCount: null,
     lessonAnswers: [],
+    quizRetakes: [],
     rereads: [],
     survey: {},
     surveyMs: null,
@@ -50,7 +52,8 @@ export function studyReducer(state: StudyState, action: StudyAction): StudyState
       if (!isTopicUnlocked(state, lesson.topic)) return state
       const complete = isTopicComplete(state, lesson.topic)
       if (lesson.view === 'results' && !complete) return state
-      const screen = lesson.view === 'quiz' && complete ? lessonScreen('results', lesson.topic) : action.screen
+      const quizFinished = complete && !isQuizOpen(state, lesson.topic)
+      const screen = lesson.view === 'quiz' && quizFinished ? lessonScreen('results', lesson.topic) : action.screen
       const reread = lesson.view === 'read' && complete && state.screen !== screen
       return { ...state, screen, rereads: reread ? [...state.rereads, { topic: lesson.topic, at: action.at }] : state.rereads }
     }
@@ -71,12 +74,30 @@ export function studyReducer(state: StudyState, action: StudyAction): StudyState
       return validChoice(action.count, TEST.length + 1) ? { ...state, guessCount: action.count } : state
     case 'answerLesson': {
       if (!isTopicUnlocked(state, action.topic)) return state
+      const attempt = currentAttempt(state, action.topic)
       const question = nextLessonQuestion(state, action.topic)
       if (!question || question.id !== action.itemId) return state
       const skipped = action.choice === null
       if (!skipped && !validChoice(action.choice!, question.options.length)) return state
-      const answer = { topic: action.topic, itemId: question.id, choice: action.choice, correct: !skipped && action.choice === question.correct, skipped, ms: action.ms }
+      const answer = {
+        topic: action.topic,
+        attempt,
+        itemId: question.id,
+        choice: action.choice,
+        correct: !skipped && action.choice === question.correct,
+        skipped,
+        ms: action.ms,
+      }
       return { ...state, lessonAnswers: [...state.lessonAnswers, answer] }
+    }
+    case 'retakeQuiz': {
+      if (!canRetakeQuiz(state, action.topic)) return state
+      const attempt = completedAttemptCount(state, action.topic) + 1
+      return {
+        ...state,
+        screen: lessonScreen('quiz', action.topic),
+        quizRetakes: [...state.quizRetakes, { topic: action.topic, attempt, at: action.at }],
+      }
     }
     case 'survey': {
       const survey = cleanSurvey(state, action.answers)

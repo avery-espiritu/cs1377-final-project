@@ -139,7 +139,7 @@ export default function DevPage() {
           <Card>
             <div className="flex flex-col gap-6">
               <ProgressBar value={3 / 7} size="sm" />
-              <ProgressBar value={0.5} label="Lesson progress · 50%" />
+              <ProgressBar value={0.5} label="Lesson progress | 50%" />
             </div>
           </Card>
         </Section>
@@ -166,7 +166,7 @@ export default function DevPage() {
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
               <p className="m-0 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">{source.label}</p>
               <span className="text-sm text-muted">
-                Question {questionIndex + 1} of {source.questions.length} · <code>{question.id}</code>
+                Question {questionIndex + 1} of {source.questions.length} | <code>{question.id}</code>
               </span>
             </div>
             <div className="mb-6">
@@ -230,10 +230,10 @@ export default function DevPage() {
           >
             <article className="rounded-2xl border border-card-border bg-white p-10">
               <p className="m-0 mb-1.5 text-[13px] font-semibold tracking-[0.06em] text-primary uppercase">
-                Topic {lessonView.topic + 1} of 3 · {lessonView.view === 'read' ? 'Read' : 'Quiz'}
+                Topic {lessonView.topic + 1} of 3 | {lessonView.view === 'read' ? 'Read' : 'Quiz'}
               </p>
               <h1 className="m-0 mb-3 font-serif text-[34px] leading-[1.15] font-bold">{TOPICS[lessonView.topic].title}</h1>
-              <p className="m-0 max-w-[680px] text-lg text-ink-secondary">{TOPICS[lessonView.topic].lede}</p>
+              <p className="m-0 max-w-[680px] text-base leading-[1.7] text-ink-body">{TOPICS[lessonView.topic].sections[0]?.body}</p>
             </article>
           </LessonLayout>
         </Section>

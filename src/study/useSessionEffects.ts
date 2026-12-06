@@ -10,6 +10,7 @@ const IDLE_MS = 30_000
 export function useSessionEffects(state: StudyState, uid: string | null, persist: boolean, active: boolean) {
   const screenRef = useRef<ScreenId | null>(null)
   const rereadCount = useRef(state.rereads.length)
+  const retakeCount = useRef(state.quizRetakes.length)
   const idle = useRef(false)
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -36,6 +37,19 @@ export function useSessionEffects(state: StudyState, uid: string | null, persist
     }
     rereadCount.current = state.rereads.length
   }, [state.rereads, state.screen, persist, active])
+
+  useEffect(() => {
+    if (!persist || !active) return
+    if (state.quizRetakes.length > retakeCount.current) {
+      const latest = state.quizRetakes[state.quizRetakes.length - 1]
+      logEvent('quiz_retake', {
+        screen: state.screen,
+        topic: latest.topic,
+        data: { attempt: latest.attempt, retakeCount: state.quizRetakes.filter(r => r.topic === latest.topic).length },
+      })
+    }
+    retakeCount.current = state.quizRetakes.length
+  }, [state.quizRetakes, state.screen, persist, active])
 
   useEffect(() => {
     if (!persist || !active) return

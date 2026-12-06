@@ -7,8 +7,9 @@ import { QuestionCard } from '../components/QuestionCard.tsx'
 import { QUIZ } from '../content/lessonQuiz.ts'
 import { TOPICS } from '../content/topics.ts'
 import { useGame } from '../game/useGame.ts'
-import { lessonScreen, topicAnswers } from '../study/progress.ts'
+import { currentAttempt, lessonScreen, topicAnswers } from '../study/progress.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
+import { MAX_QUIZ_ATTEMPTS } from '../study/types.ts'
 import type { TopicNumber } from '../study/types.ts'
 import { useQuestionTimer } from '../study/useQuestionTimer.ts'
 import { useFocusOnChange } from './useFocusOnChange.ts'
@@ -17,6 +18,7 @@ export function QuizPage({ topic }: { topic: TopicNumber }) {
   const { state, answerLesson, goTo } = useStudy()
   const game = useGame()
   const quiz = QUIZ[topic - 1]
+  const attempt = currentAttempt(state, topic)
   const answers = topicAnswers(state, topic)
   /** Set after Check or Skip: the answered question stays on screen with its feedback until Next. */
   const [reviewing, setReviewing] = useState<{ index: number; badge?: string } | null>(null)
@@ -54,7 +56,7 @@ export function QuizPage({ topic }: { topic: TopicNumber }) {
       <div ref={ref}>
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
           <Eyebrow>
-            Topic {topic} of {TOPICS.length} · Quiz
+            Topic {topic} of {TOPICS.length} | Quiz | Attempt {attempt} of {MAX_QUIZ_ATTEMPTS}
           </Eyebrow>
           <span className="text-sm text-muted">
             Question {index + 1} of {quiz.length}

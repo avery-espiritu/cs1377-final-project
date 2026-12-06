@@ -21,6 +21,8 @@ export type TestAnswer = {
 
 export type LessonAnswer = {
   topic: TopicNumber
+  /** 1-based attempt number; each topic allows up to MAX_QUIZ_ATTEMPTS. */
+  attempt: number
   itemId: string
   /** null when skipped. */
   choice: number | null
@@ -28,6 +30,17 @@ export type LessonAnswer = {
   skipped: boolean
   ms: number
 }
+
+/** Recorded when the participant starts attempt 2+. */
+export type QuizRetake = {
+  topic: TopicNumber
+  /** Attempt number being started (2 or 3). */
+  attempt: number
+  at: number
+}
+
+/** Total quiz runs allowed per topic (initial attempt + retakes). */
+export const MAX_QUIZ_ATTEMPTS = 3
 
 /** Plain serializable data only (no functions, Dates, or undefined) so it can be saved as-is. Times are epoch ms. */
 export type StudyState = {
@@ -48,6 +61,7 @@ export type StudyState = {
   postScore: number
   guessCount: number | null
   lessonAnswers: LessonAnswer[]
+  quizRetakes: QuizRetake[]
   rereads: { topic: TopicNumber; at: number }[]
   /** Keyed by survey item id: scale labels (e.g. "Agree") or trimmed open-text (left out when blank). */
   survey: Record<string, string>

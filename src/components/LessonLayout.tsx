@@ -40,7 +40,7 @@ export function LessonLayout({ items, current, progress, onRead, onQuiz, title =
         <nav aria-label="Lesson outline" className="rounded-2xl border border-card-border bg-white p-4">
           <div className="mb-1 font-serif text-base font-semibold">{title}</div>
           <div className="mb-3.5">
-            <ProgressBar value={progress} label={`Lesson progress · ${percent}%`} />
+            <ProgressBar value={progress} label={`Lesson progress | ${percent}%`} />
           </div>
           <ol className="m-0 flex list-none flex-col gap-1 p-0">
             {items.map((item, index) => {
