@@ -30,6 +30,17 @@ function asQuestsGame(game: Record<string, unknown>): QuestsGame {
   return { chosen, earned, returnScreen }
 }
 
+/** Firestore-safe game payload (no undefined keys). */
+function questsPayload({ chosen, earned, returnScreen }: QuestsGame): Record<string, unknown> {
+  const payload: Record<string, unknown> = { chosen, earned }
+  if (returnScreen) payload.returnScreen = returnScreen
+  return payload
+}
+
+function sameIds(a: string[], b: string[]) {
+  return a.length === b.length && a.every((id, index) => id === b[index])
+}
+
 export function bestStreak(state: StudyState) {
   let streak = 0
   let best = 0
@@ -108,7 +119,7 @@ export function questsOnAnswer(result: AnswerResult, before: StudyState): Answer
   const earned = afterEarned.map(goal => goal.id)
   const badge = newly[0] ? `Badge earned: ${newly[0].badge}` : undefined
   const events = newly.map(goal => ({ type: 'badge', topic: result.topic, itemId: result.itemId, data: { goalId: goal.id } }))
-  return { badge, game: { ...quests, chosen: quests.chosen, earned }, events: events.length ? events : undefined }
+  return { badge, game: questsPayload({ ...quests, chosen: quests.chosen, earned }), events: events.length ? events : undefined }
 }
 
 function HeaderChip() {
@@ -133,9 +144,9 @@ function Sidebar() {
   useEffect(() => {
     const current = asQuestsGame(state.game)
     const earned = earnedGoals(state, current.chosen).map(goal => goal.id)
-    if (earned.length === current.earned.length && earned.every((id, i) => id === current.earned[i])) return
+    if (sameIds(earned, current.earned)) return
     const newly = earned.filter(id => !current.earned.includes(id))
-    setGame({ ...current, earned })
+    setGame(questsPayload({ ...current, earned }))
     for (const goalId of newly) logEvent('badge', { screen: state.screen, data: { goalId } })
   }, [state.lessonAnswers, state.rereads, state.screen, state.game, setGame])
 
@@ -147,7 +158,7 @@ function Sidebar() {
           type="button"
           className="min-h-8 bg-transparent text-sm font-semibold text-quests-ink underline"
           onClick={() => {
-            setGame({ ...quests, returnScreen: state.screen })
+            setGame(questsPayload({ ...quests, returnScreen: state.screen }))
             goTo('goals')
           }}
         >
@@ -218,7 +229,7 @@ function GoalsScreen() {
     const list = GOALS.map(goal => goal.id).filter(id => chosen.has(id)).slice(0, MAX_CHOSEN_GOALS)
     const earned = earnedGoals(state, list).map(goal => goal.id)
     const returnScreen = quests.returnScreen
-    setGame({ chosen: list, earned, returnScreen: undefined })
+    setGame(questsPayload({ chosen: list, earned }))
     logEvent('goal_change', { screen: 'goals', data: { chosen: list, ms: Math.round(performance.now() - started.current) } })
     if (returnScreen) goTo(returnScreen)
     else next()

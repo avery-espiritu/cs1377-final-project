@@ -18,15 +18,24 @@ export function useSessionEffects(state: StudyState, uid: string | null, persist
     if (!persist || !active || !uid) return
 
     const previous = screenRef.current
-    if (previous && previous !== state.screen) {
+    const screenChanged = Boolean(previous && previous !== state.screen)
+    // Advance the ref before any save so a sync throw cannot leave navigation stuck.
+    screenRef.current = state.screen
+
+    if (screenChanged && previous) {
       logEvent('screen_exit', { screen: previous })
       logEvent('screen_enter', { screen: state.screen, topic: parseLessonScreen(state.screen)?.topic })
       void flushEvents()
-      if (state.screen !== 'done') void saveProgress(uid, state).catch(error => console.error('Failed to save progress', error))
+      if (state.screen !== 'done') {
+        try {
+          void saveProgress(uid, state).catch(error => console.error('Failed to save progress', error))
+        } catch (error) {
+          console.error('Failed to save progress', error)
+        }
+      }
     } else if (!previous) {
       logEvent('screen_enter', { screen: state.screen, topic: parseLessonScreen(state.screen)?.topic })
     }
-    screenRef.current = state.screen
   }, [state, uid, persist, active])
 
   useEffect(() => {

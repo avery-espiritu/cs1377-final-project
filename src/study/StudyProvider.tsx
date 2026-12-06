@@ -11,7 +11,7 @@ import { currentAttempt } from './progress.ts'
 import { createInitialState, studyReducer } from './reducer.ts'
 import { stateFromDoc } from './resume.ts'
 import { useSessionEffects } from './useSessionEffects.ts'
-import type { AboutAnswer, ScreenId, StudyState, TopicNumber } from './types.ts'
+import type { AboutAnswer, Condition, ScreenId, StudyState, TopicNumber } from './types.ts'
 
 export type FinalSaveStatus = 'idle' | 'saving' | 'saved' | 'retrying'
 
@@ -29,7 +29,7 @@ type StudyApi = {
   goTo: (screen: ScreenId) => void
   next: () => void
   /** Consent + assign condition + create the participant doc, then advance to About. */
-  startStudy: () => Promise<void>
+  startStudy: (forceCondition?: Condition) => Promise<void>
   submitAbout: (about: { tft: AboutAnswer; brown: AboutAnswer; firstName: string; lastName: string }) => void
   answerTest: (phase: 'pre' | 'post', answer: { itemId: string; choice: number; ms: number }) => void
   setGuessCount: (count: number) => void
@@ -111,7 +111,7 @@ export function StudyProvider({ children }: { children: ReactNode }) {
 
   const goTo = useCallback((screen: ScreenId) => dispatch({ type: 'goTo', screen, at: Date.now() }), [])
 
-  const startStudy = useCallback(async () => {
+  const startStudy = useCallback(async (forceCondition?: Condition) => {
     if (starting) return
     setStarting(true)
     setStartError(null)
@@ -120,7 +120,7 @@ export function StudyProvider({ children }: { children: ReactNode }) {
     const consented: StudyState = { ...stateRef.current, consentAt: stateRef.current.consentAt ?? at, screen: 'about' }
     try {
       await ready
-      const assigned = await assignParticipant(consented)
+      const assigned = await assignParticipant(consented, forceCondition)
       dispatch({ type: 'assign', condition: assigned.condition, at })
       const nextUid = auth.currentUser?.uid
       if (!nextUid) throw new AssignError()

@@ -13,6 +13,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "setup": "tsx scripts/setup.ts",
+    "export": "tsx scripts/export.ts",
     "format": "oxfmt"
   },
   "dependencies": {

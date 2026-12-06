@@ -39,6 +39,14 @@ function asTimedGame(game: Record<string, unknown>): TimedGame {
   }
 }
 
+/** Firestore-safe game payload (no undefined keys). */
+function timedPayload(game: TimedGame): Record<string, unknown> {
+  const payload: Record<string, unknown> = { score: game.score, bestBonus: game.bestBonus }
+  if (game.readingDeadline) payload.readingDeadline = game.readingDeadline
+  if (game.readingExpired) payload.readingExpired = game.readingExpired
+  return payload
+}
+
 export function speedBonus(timeLeft: number) {
   return Math.max(0, timeLeft) * 5
 }
@@ -48,7 +56,7 @@ export function timedOnAnswer(result: AnswerResult, before: StudyState): AnswerO
   const attempt = currentAttempt(before, result.topic)
   if (attempt > 1) {
     const badge = result.correct ? 'Correct · no score on retake' : 'No score on retake'
-    return { badge, game: { ...prev } }
+    return { badge, game: timedPayload(prev) }
   }
 
   const timeLeft = result.timeLeft ?? 0
@@ -64,7 +72,7 @@ export function timedOnAnswer(result: AnswerResult, before: StudyState): AnswerO
 
   return {
     badge,
-    game: { ...prev, score, bestBonus },
+    game: timedPayload({ ...prev, score, bestBonus }),
   }
 }
 
@@ -139,10 +147,12 @@ function ReadingTimer({ topic }: { topic: TopicNumber }) {
     const current = asTimedGame(stateRef.current.game)
     if (typeof current.readingDeadline?.[key] === 'number') return
     const nextDeadline = Date.now() + allotment * 1000
-    setGame({
-      ...current,
-      readingDeadline: { ...current.readingDeadline, [key]: nextDeadline },
-    })
+    setGame(
+      timedPayload({
+        ...current,
+        readingDeadline: { ...current.readingDeadline, [key]: nextDeadline },
+      }),
+    )
     setLeft(allotment)
   }, [topic, skip, allotment, key, setGame])
 
@@ -159,7 +169,7 @@ function ReadingTimer({ topic }: { topic: TopicNumber }) {
     advanced.current = true
     const current = asTimedGame(stateRef.current.game)
     if (!current.readingExpired?.includes(key)) {
-      setGame({ ...current, readingExpired: [...(current.readingExpired ?? []), key] })
+      setGame(timedPayload({ ...current, readingExpired: [...(current.readingExpired ?? []), key] }))
       logEvent('reading_timer_expire', { screen: stateRef.current.screen, topic, data: { seconds: allotment } })
     }
     goTo(lessonScreen('quiz', topic))

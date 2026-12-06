@@ -1,10 +1,23 @@
 import { useState } from 'react'
 import { Button } from '../components/Button.tsx'
+import { isCondition } from '../study/assign.ts'
+import { CONDITIONS } from '../study/schedule.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
+import type { Condition } from '../study/types.ts'
+
+/** TEMP: remove with VITE_ALLOW_CONDITION_PICKER and the testOverride rules branch. */
+const ALLOW_CONDITION_PICKER = import.meta.env.VITE_ALLOW_CONDITION_PICKER === 'true'
+
+function conditionFromUrl(): Condition | '' {
+  if (!ALLOW_CONDITION_PICKER || typeof window === 'undefined') return ''
+  const value = new URLSearchParams(window.location.search).get('condition') ?? ''
+  return isCondition(value) ? value : ''
+}
 
 export function Welcome() {
   const { participantId, startStudy, startError, starting } = useStudy()
   const [consented, setConsented] = useState(false)
+  const [forceCondition, setForceCondition] = useState<Condition | ''>(() => conditionFromUrl())
 
   return (
     <div className="mx-auto mt-2 flex max-w-[860px] flex-col items-center gap-5">
@@ -24,6 +37,24 @@ export function Welcome() {
           <input type="checkbox" checked={consented} onChange={event => setConsented(event.target.checked)} className="mt-0.5 size-5 flex-none accent-welcome-navy" />
           <span>I am 18 or older, I have read this page, and I agree to take part.</span>
         </label>
+        {ALLOW_CONDITION_PICKER && (
+          <label className="flex flex-col gap-2 rounded-[14px] border border-dashed border-welcome-navy/40 bg-welcome-card p-4 text-sm">
+            <span className="font-semibold text-welcome-ink">Testing only — condition</span>
+            <select
+              value={forceCondition}
+              onChange={event => setForceCondition(event.target.value === '' ? '' : (event.target.value as Condition))}
+              className="min-h-10 rounded-lg border border-line bg-white px-3 text-ink"
+            >
+              <option value="">Random (schedule)</option>
+              {CONDITIONS.map(condition => (
+                <option key={condition} value={condition}>
+                  {condition}
+                </option>
+              ))}
+            </select>
+            <span className="text-welcome-ink-secondary">Use a private/incognito window for a fresh participant. Or open with ?condition=quests</span>
+          </label>
+        )}
         {startError && (
           <p role="alert" className="m-0 rounded-[14px] bg-incorrect-bg px-4 py-3 text-sm text-incorrect-ink">
             {startError}
@@ -33,7 +64,11 @@ export function Welcome() {
           <span className="text-[13px] text-welcome-ink-secondary">
             Participant ID <strong className="text-welcome-ink">{participantId ?? '(pending)'}</strong>
           </span>
-          <Button variant="welcome" disabled={!consented || starting || !participantId} onClick={() => void startStudy()}>
+          <Button
+            variant="welcome"
+            disabled={!consented || starting || !participantId}
+            onClick={() => void startStudy(forceCondition || undefined)}
+          >
             {starting ? 'Starting…' : 'Begin'}
           </Button>
         </div>
