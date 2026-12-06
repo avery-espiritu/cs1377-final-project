@@ -6,7 +6,7 @@ import { useStudy } from '../study/StudyProvider.tsx'
 import type { StudyState, TopicNumber } from '../study/types.ts'
 import type { AnswerOutcome, AnswerResult, GameLayer } from './types.ts'
 
-export const TIMED_RETAKE_NOTE = 'Retakes don’t add to your score — only your first try earns points and speed bonuses.'
+export const TIMED_RETAKE_NOTE = 'Retakes don’t add to your score. Only your first try earns points and speed bonuses.'
 
 /** Per-question countdown on lesson quizzes. */
 export const TIME_SECONDS = 10
@@ -55,7 +55,7 @@ export function timedOnAnswer(result: AnswerResult, before: StudyState): AnswerO
   const prev = asTimedGame(before.game)
   const attempt = currentAttempt(before, result.topic)
   if (attempt > 1) {
-    const badge = result.correct ? 'Correct · no score on retake' : 'No score on retake'
+    const badge = result.correct ? 'Correct | no score on retake' : 'No score on retake'
     return { badge, game: timedPayload(prev) }
   }
 
@@ -66,8 +66,8 @@ export function timedOnAnswer(result: AnswerResult, before: StudyState): AnswerO
   const bestBonus = Math.max(prev.bestBonus, bonus)
 
   let badge: string | undefined
-  if (result.correct) badge = `+100 · speed bonus +${bonus}`
-  else if (timeLeft === 0) badge = 'Time’s up · +0'
+  if (result.correct) badge = `+100 | speed bonus +${bonus}`
+  else if (timeLeft === 0) badge = 'Time’s up | +0'
   else badge = '+0'
 
   return {
@@ -107,7 +107,7 @@ function Sidebar() {
         Each reading has a time limit (4 minutes for topic 1, 3 minutes for topics 2 and 3). Each quiz question has a {TIME_SECONDS}-second countdown. A right answer on your first try earns 100 points, plus a speed bonus of 5 for every second left. Retakes don’t add to your score.
       </p>
       <div className="font-serif text-[32px] font-bold text-timed-ink">{score}</div>
-      <div className="text-[13px] text-timed-body">points · best speed bonus {bestBonus}</div>
+      <div className="text-[13px] text-timed-body">points | best speed bonus {bestBonus}</div>
     </div>
   )
 }
@@ -197,7 +197,7 @@ function ReadingTimer({ topic }: { topic: TopicNumber }) {
           <div className="h-2 rounded-full bg-timed-track">
             <div className={`h-2 rounded-full ${urgent ? 'bg-incorrect' : 'bg-timed-bar'}`} style={{ width: `${Math.round(100 * ratio)}%` }} />
           </div>
-          <p className="m-0 mt-1.5 text-[13px] text-timed-body">About {Math.round(allotment / 60)} minutes for this topic — when time’s up you’ll go to the quiz.</p>
+          <p className="m-0 mt-1.5 text-[13px] text-timed-body">About {Math.round(allotment / 60)} minutes for this topic. When time’s up you’ll go to the quiz.</p>
         </div>
       </div>
     </div>

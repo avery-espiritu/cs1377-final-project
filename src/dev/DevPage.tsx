@@ -246,7 +246,7 @@ export default function DevPage() {
                 {GOALS.map(goal => (
                   <li key={goal.id}>
                     <strong>{goal.name}</strong>{' '}
-                    <code className="text-muted">{goal.id}</code> · <span className="capitalize text-muted">{goal.difficulty}</span>
+                    <code className="text-muted">{goal.id}</code> | <span className="capitalize text-muted">{goal.difficulty}</span>
                     <div className="text-sm text-ink-secondary">{goal.desc}</div>
                     <div className="text-[13px] font-semibold text-quests-ink">Badge: {goal.badge}</div>
                   </li>

@@ -130,13 +130,13 @@ describe('timed onAnswer', () => {
     const outcome = timedOnAnswer(correct(1, 't1-q1', { timeLeft: 12 }), state)
     expect(speedBonus(12)).toBe(60)
     expect(outcome.game).toEqual({ score: 160, bestBonus: 60 })
-    expect(outcome.badge).toBe('+100 · speed bonus +60')
+    expect(outcome.badge).toBe('+100 | speed bonus +60')
   })
 
   it('adds nothing when wrong or skipped, including at 0s', () => {
     const state = { ...blank(), game: { score: 50, bestBonus: 10 } }
     expect(timedOnAnswer({ topic: 1, itemId: 't1-q1', correct: false, skipped: false, ms: 1, timeLeft: 8 }, state).game?.score).toBe(50)
-    expect(timedOnAnswer({ topic: 1, itemId: 't1-q1', correct: false, skipped: true, ms: 1, timeLeft: 0 }, state).badge).toBe('Time’s up · +0')
+    expect(timedOnAnswer({ topic: 1, itemId: 't1-q1', correct: false, skipped: true, ms: 1, timeLeft: 0 }, state).badge).toBe('Time’s up | +0')
   })
 
   it('does not add score on a retake attempt', () => {

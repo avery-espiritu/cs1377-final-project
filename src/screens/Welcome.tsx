@@ -5,8 +5,8 @@ import { CONDITIONS } from '../study/schedule.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
 import type { Condition } from '../study/types.ts'
 
-/** TEMP: remove with VITE_ALLOW_CONDITION_PICKER and the testOverride rules branch. */
-const ALLOW_CONDITION_PICKER = import.meta.env.VITE_ALLOW_CONDITION_PICKER === 'true'
+/** TEMP: always on for deployed testing. Remove this picker + testOverride rules/assign path later. */
+const ALLOW_CONDITION_PICKER = true
 
 function conditionFromUrl(): Condition | '' {
   if (!ALLOW_CONDITION_PICKER || typeof window === 'undefined') return ''
@@ -26,7 +26,7 @@ export function Welcome() {
         <div className="flex flex-col gap-4 text-base text-welcome-ink-secondary">
           <p className="m-0">
             Thank you for participating in our study for our final project in CS1377: Tools for Thought! This study should take around 15-20 mins and you'll be directed to a website where you will
-            participate in a lesson about an unfamilar topic and answer some questions along the way. Please try to do this in one sitting and without additional assistance.
+            participate in a lesson about an unfamilar topic and answer some questions along the way. Please try to do this in one sitting (preferably on a laptop) and without additional assistance.
           </p>
           <p className="m-0">
             We will be recording your answers, how long you spend on each page, and your survey responses. We will optionally be asking for your name (these fields are optional and will not be required for participation).
@@ -39,7 +39,7 @@ export function Welcome() {
         </label>
         {ALLOW_CONDITION_PICKER && (
           <label className="flex flex-col gap-2 rounded-[14px] border border-dashed border-welcome-navy/40 bg-welcome-card p-4 text-sm">
-            <span className="font-semibold text-welcome-ink">Testing only — condition</span>
+            <span className="font-semibold text-welcome-ink">Testing only - condition</span>
             <select
               value={forceCondition}
               onChange={event => setForceCondition(event.target.value === '' ? '' : (event.target.value as Condition))}

@@ -247,7 +247,7 @@ function GoalsScreen() {
       </p>
       <p className="m-0 mb-6 text-sm font-semibold text-quests-ink" aria-live="polite">
         {count} of {MAX_CHOSEN_GOALS} selected
-        {atLimit ? ' · deselect one to pick a different goal' : ''}
+        {atLimit ? ' | deselect one to pick a different goal' : ''}
       </p>
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {GOALS.map(goal => {

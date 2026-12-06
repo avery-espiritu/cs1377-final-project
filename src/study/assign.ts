@@ -64,6 +64,10 @@ export async function assignParticipant(state: StudyState, forceCondition?: Cond
       return { condition: forceCondition, slot: -1 }
     } catch (error) {
       console.error(error)
+      const code = error && typeof error === 'object' && 'code' in error ? String((error as { code: unknown }).code) : ''
+      if (code.includes('permission-denied')) {
+        throw new AssignError('Condition picker needs updated Firestore rules published in the Firebase console.')
+      }
       throw new AssignError()
     }
   }

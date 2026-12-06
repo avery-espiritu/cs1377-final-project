@@ -4,7 +4,7 @@ import { useStudy } from '../study/StudyProvider.tsx'
 import type { StudyState } from '../study/types.ts'
 import type { AnswerOutcome, AnswerResult, GameLayer } from './types.ts'
 
-export const LEADERBOARD_RETAKE_NOTE = 'Retakes don’t add points — only your first try on each topic counts toward the leaderboard.'
+export const LEADERBOARD_RETAKE_NOTE = 'Retakes don’t add points. Only your first try on each topic counts toward the leaderboard.'
 
 /** Simulated learners; plus You = LEADERBOARD_SIZE rows. */
 export const BOTS: [string, number][] = [
@@ -63,10 +63,10 @@ export function leaderboardOnAnswer(result: AnswerResult, before: StudyState): A
 
   let badge: string | undefined
   if (attempt > 1) {
-    badge = result.correct ? 'Correct · no points on retake' : result.skipped ? 'Skipped · no points on retake' : 'No points on retake'
+    badge = result.correct ? 'Correct | no points on retake' : result.skipped ? 'Skipped | no points on retake' : 'No points on retake'
   } else if (result.correct) {
     badge = '+100 pts'
-    if (to.rank < from.rank) badge += ` · up to #${to.rank}`
+    if (to.rank < from.rank) badge += ` | up to #${to.rank}`
   }
 
   return { badge, game: { points: to.pts, rank: to.rank }, events }

@@ -19,7 +19,7 @@ type LessonLayoutProps = {
   onRead: (topic: number) => void
   onQuiz: (topic: number) => void
   title?: string
-  /** Game cards (leaderboard, goals, timer score) shown under the outline. */
+  /** Game cards (leaderboard, goals, timer score) shown above the outline. */
   sidebarExtra?: ReactNode
   children: ReactNode
 }
@@ -37,6 +37,7 @@ export function LessonLayout({ items, current, progress, onRead, onQuiz, title =
   return (
     <div className="flex flex-wrap items-start gap-6">
       <aside className="flex max-w-[320px] flex-[1_1_260px] flex-col gap-4">
+        {sidebarExtra}
         <nav aria-label="Lesson outline" className="rounded-2xl border border-card-border bg-white p-4">
           <div className="mb-1 font-serif text-base font-semibold">{title}</div>
           <div className="mb-3.5">
@@ -76,7 +77,6 @@ export function LessonLayout({ items, current, progress, onRead, onQuiz, title =
             })}
           </ol>
         </nav>
-        {sidebarExtra}
       </aside>
       <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">{children}</div>
     </div>
