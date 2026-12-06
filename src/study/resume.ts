@@ -34,6 +34,7 @@ export function stateFromDoc(data: DocumentData): { state: StudyState; finished:
       rereads: data.rereads ?? [],
       survey: data.survey ?? {},
       surveyMs: data.surveyMs ?? null,
+      game: data.game && typeof data.game === 'object' ? (data.game as Record<string, unknown>) : {},
       completionCode: data.completionCode ?? '',
     },
   }

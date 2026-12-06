@@ -13,4 +13,8 @@ const app = initializeApp({
 
 export const auth = getAuth(app);
 export const db = initializeFirestore(app, { localCache: persistentLocalCache() });
-export const ready = signInAnonymously(auth); // resolves once the anonymous user exists
+/** Resolves once the anonymous user exists. Skipped in Vitest so unit tests never hit the network. */
+export const ready =
+  import.meta.env.MODE === 'test'
+    ? Promise.resolve({ user: { uid: 'vitest' } } as Awaited<ReturnType<typeof signInAnonymously>>)
+    : signInAnonymously(auth)

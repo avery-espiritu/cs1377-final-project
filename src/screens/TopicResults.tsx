@@ -10,7 +10,7 @@ import type { TopicNumber } from '../study/types.ts'
 
 export function TopicResults({ topic }: { topic: TopicNumber }) {
   const { state, goTo, next, retakeQuiz } = useStudy()
-  const { TopicSummary } = useGame()
+  const { TopicSummary, retakeNote } = useGame()
   const quiz = QUIZ[topic - 1]
   const attempt = completedAttemptCount(state, topic)
   const answers = answersForAttempt(state, topic, attempt)
@@ -25,6 +25,11 @@ export function TopicResults({ topic }: { topic: TopicNumber }) {
       <h1 className="m-0 mb-[18px] font-serif text-[30px] font-bold">
         You got {topicScore(state, topic)} of {quiz.length} right
       </h1>
+      {allowRetake && retakeNote && (
+        <p className="m-0 mb-4 rounded-xl bg-surface px-4 py-3 text-sm text-ink-secondary" role="note">
+          {retakeNote}
+        </p>
+      )}
       <ul className="m-0 mb-5 flex list-none flex-col gap-2 p-0">
         {quiz.map(question => {
           const answer = answers.find(a => a.itemId === question.id)

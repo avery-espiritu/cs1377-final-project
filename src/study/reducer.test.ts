@@ -153,6 +153,10 @@ describe('flow and completion code', () => {
     expect(buildFlow('control')).toEqual(['welcome', 'about', 'pre', 'guess', 'read-1', 'quiz-1', 'results-1', 'read-2', 'quiz-2', 'results-2', 'read-3', 'quiz-3', 'results-3', 'post', 'survey', 'done'])
   })
 
+  it('inserts the quests goals screen right after guess count', () => {
+    expect(buildFlow('quests').slice(0, 6)).toEqual(['welcome', 'about', 'pre', 'guess', 'goals', 'read-1'])
+  })
+
   it('generates 6 uppercase letters or digits', () => {
     for (let i = 0; i < 50; i++) expect(generateCompletionCode()).toMatch(/^[A-Z0-9]{6}$/)
   })

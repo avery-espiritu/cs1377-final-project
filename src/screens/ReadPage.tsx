@@ -2,17 +2,20 @@ import { Button } from '../components/Button.tsx'
 import { Card, Eyebrow } from '../components/Card.tsx'
 import { QUIZ } from '../content/lessonQuiz.ts'
 import { TOPICS } from '../content/topics.ts'
+import { useGame } from '../game/useGame.ts'
 import { isTopicComplete, lessonScreen } from '../study/progress.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
 import type { TopicNumber } from '../study/types.ts'
 
 export function ReadPage({ topic }: { topic: TopicNumber }) {
   const { state, goTo } = useStudy()
+  const { ReadingTimer } = useGame()
   const content = TOPICS[topic - 1]
   const complete = isTopicComplete(state, topic)
 
   return (
     <>
+      {ReadingTimer && <ReadingTimer topic={topic} />}
       <Card as="article" width="full" padding="lg">
         <Eyebrow>
           Topic {topic} of {TOPICS.length} | Read

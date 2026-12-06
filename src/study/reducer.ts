@@ -10,8 +10,9 @@ export type StudyAction =
   | { type: 'about'; about: { tft: AboutAnswer; brown: AboutAnswer; firstName: string; lastName: string } }
   | { type: 'answerTest'; phase: 'pre' | 'post'; itemId: string; choice: number; ms: number }
   | { type: 'guessCount'; count: number }
-  | { type: 'answerLesson'; topic: TopicNumber; itemId: string; choice: number | null; ms: number }
+  | { type: 'answerLesson'; topic: TopicNumber; itemId: string; choice: number | null; ms: number; timeLeft?: number }
   | { type: 'retakeQuiz'; topic: TopicNumber; at: number }
+  | { type: 'setGame'; game: Record<string, unknown> }
   /** Scale answers arrive as 1-4 from the UI; they are stored as SCALE_LABELS strings. */
   | { type: 'survey'; answers: Record<string, number | string>; ms: number }
   | { type: 'assign'; condition: Condition; at: number }
@@ -34,6 +35,7 @@ export function createInitialState({ now, completionCode, condition = 'control' 
     rereads: [],
     survey: {},
     surveyMs: null,
+    game: {},
     completionCode,
   }
 }
@@ -87,9 +89,12 @@ export function studyReducer(state: StudyState, action: StudyAction): StudyState
         correct: !skipped && action.choice === question.correct,
         skipped,
         ms: action.ms,
+        ...(action.timeLeft !== undefined ? { timeLeft: action.timeLeft } : {}),
       }
       return { ...state, lessonAnswers: [...state.lessonAnswers, answer] }
     }
+    case 'setGame':
+      return { ...state, game: action.game }
     case 'retakeQuiz': {
       if (!canRetakeQuiz(state, action.topic)) return state
       const attempt = completedAttemptCount(state, action.topic) + 1

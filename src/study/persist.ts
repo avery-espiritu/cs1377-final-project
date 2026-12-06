@@ -18,7 +18,7 @@ export type ParticipantProgress = {
   survey: StudyState['survey']
   surveyMs: number | null
   completionCode: string
-  game: Record<string, unknown>
+  game: StudyState['game']
 }
 
 export type ParticipantCreate = ParticipantProgress & {
@@ -33,7 +33,7 @@ export type ParticipantCreate = ParticipantProgress & {
   slot?: number
 }
 
-export function progressFields(state: StudyState, game: Record<string, unknown> = {}): ParticipantProgress {
+export function progressFields(state: StudyState): ParticipantProgress {
   return {
     screen: state.screen,
     about: state.about,
@@ -48,7 +48,7 @@ export function progressFields(state: StudyState, game: Record<string, unknown> 
     survey: state.survey,
     surveyMs: state.surveyMs,
     completionCode: state.completionCode,
-    game,
+    game: state.game,
   }
 }
 
@@ -56,11 +56,11 @@ export function participantRef(uid: string) {
   return doc(db, 'participants', uid)
 }
 
-export function saveProgress(uid: string, state: StudyState, game: Record<string, unknown> = {}) {
-  return setDoc(participantRef(uid), progressFields(state, game), { merge: true })
+export function saveProgress(uid: string, state: StudyState) {
+  return setDoc(participantRef(uid), progressFields(state), { merge: true })
 }
 
 /** Final write after the survey: progress fields + finishedAt. Locks the doc under the rules. */
-export function saveFinished(uid: string, state: StudyState, game: Record<string, unknown> = {}) {
-  return setDoc(participantRef(uid), { ...progressFields(state, game), finishedAt: serverTimestamp() }, { merge: true })
+export function saveFinished(uid: string, state: StudyState) {
+  return setDoc(participantRef(uid), { ...progressFields(state), finishedAt: serverTimestamp() }, { merge: true })
 }

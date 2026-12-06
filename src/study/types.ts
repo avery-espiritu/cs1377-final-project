@@ -29,6 +29,8 @@ export type LessonAnswer = {
   correct: boolean
   skipped: boolean
   ms: number
+  /** Seconds left on the timed-condition countdown when answered; omitted otherwise. */
+  timeLeft?: number
 }
 
 /** Recorded when the participant starts attempt 2+. */
@@ -67,5 +69,7 @@ export type StudyState = {
   survey: Record<string, string>
   /** Time spent on the survey screen; null until it is submitted. */
   surveyMs: number | null
+  /** Condition-specific serializable state (points, goals, score, …). */
+  game: Record<string, unknown>
   completionCode: string
 }

@@ -33,8 +33,10 @@ type StudyApi = {
   submitAbout: (about: { tft: AboutAnswer; brown: AboutAnswer; firstName: string; lastName: string }) => void
   answerTest: (phase: 'pre' | 'post', answer: { itemId: string; choice: number; ms: number }) => void
   setGuessCount: (count: number) => void
-  answerLesson: (answer: { topic: TopicNumber; itemId: string; choice: number | null; ms: number }) => void
+  answerLesson: (answer: { topic: TopicNumber; itemId: string; choice: number | null; ms: number; timeLeft?: number }) => void
   retakeQuiz: (topic: TopicNumber) => void
+  /** Replace condition-specific game state (points, goals, score, …). */
+  setGame: (game: Record<string, unknown>) => void
   submitSurvey: (survey: { answers: Record<string, number | string>; ms: number }) => Promise<void>
   restore: (state: StudyState) => void
   /** Dig jumps call this so restores never touch Firestore. */
@@ -189,12 +191,13 @@ export function StudyProvider({ children }: { children: ReactNode }) {
           screen: state.screen,
           topic: answer.topic,
           itemId: answer.itemId,
-          data: { choice: answer.choice, ms: answer.ms, attempt },
+          data: { choice: answer.choice, ms: answer.ms, attempt, timeLeft: answer.timeLeft },
         })
       },
       retakeQuiz: topic => {
         dispatch({ type: 'retakeQuiz', topic, at: Date.now() })
       },
+      setGame: game => dispatch({ type: 'setGame', game }),
       submitSurvey,
       restore: restored => dispatch({ type: 'restore', state: restored }),
       disablePersist: () => {
