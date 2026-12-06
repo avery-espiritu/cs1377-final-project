@@ -35,7 +35,13 @@ export type StudyState = {
   screen: ScreenId
   startedAt: number
   consentAt: number | null
-  about: { ttt: AboutAnswer | null; brown: AboutAnswer | null }
+  about: {
+    tft: AboutAnswer | null
+    brown: AboutAnswer | null
+    /** Empty when skipped or not given. Used to match Tools for Thought students for extra credit. */
+    firstName: string
+    lastName: string
+  }
   pre: TestAnswer[]
   post: TestAnswer[]
   preScore: number
@@ -43,6 +49,9 @@ export type StudyState = {
   guessCount: number | null
   lessonAnswers: LessonAnswer[]
   rereads: { topic: TopicNumber; at: number }[]
-  survey: { ratings: number[]; comment: string }
+  /** Keyed by survey item id: scale labels (e.g. "Agree") or trimmed open-text (left out when blank). */
+  survey: Record<string, string>
+  /** Time spent on the survey screen; null until it is submitted. */
+  surveyMs: number | null
   completionCode: string
 }

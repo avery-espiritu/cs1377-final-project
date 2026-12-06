@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function assignment() { return get(/databases/$(db)/documents/meta/assignment).data; }
+    function assignmentAfter() { return getAfter(/databases/$(db)/documents/meta/assignment).data; }
+
+    match /meta/assignment {
+      allow get: if signedIn();
+      // only ever +1, schedule untouched
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['next'])
+        && request.resource.data.next == resource.data.next + 1;
+    }
+
+    match /participants/{uid} {
+      allow create: if isOwner(uid) && (
+        request.resource.data.pilot == true ||
+        ( request.resource.data.slot == assignment().next
+          && assignmentAfter().next == assignment().next + 1
+          && request.resource.data.condition == assignment().schedule[request.resource.data.slot] ));
+      allow get: if isOwner(uid);
+      allow update: if isOwner(uid)
+        && resource.data.finishedAt == null
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['condition', 'slot', 'pilot', 'consentAt']);
+      allow list, delete: if false;
+
+      match /events/{eventId} {
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['t', 'at', 'type', 'screen', 'topic', 'itemId', 'data']);
+        allow read, update, delete: if false;
+      }
+    }
+  }
+}

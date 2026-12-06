@@ -1,5 +1,7 @@
 import { QUIZ } from '../content/lessonQuiz.ts'
+import { SHARED_SURVEY } from '../content/survey.ts'
 import { POST_ORDER, TEST } from '../content/test.ts'
+import { getGameLayer } from '../game/layers.ts'
 import { buildFlow } from '../study/flow.ts'
 import { createInitialState, studyReducer } from '../study/reducer.ts'
 import type { StudyAction } from '../study/reducer.ts'
@@ -19,7 +21,7 @@ export function devStateFor(target: ScreenId, current: StudyState): StudyState {
   }
 
   if (passed('welcome')) apply({ type: 'consent', at: now })
-  if (passed('about')) apply({ type: 'about', about: { ttt: 'Yes', brown: 'Yes' } })
+  if (passed('about')) apply({ type: 'about', about: { tft: 'Yes', brown: 'Yes', firstName: 'Alex', lastName: 'Student' } })
   if (passed('pre')) TEST.forEach((item, i) => apply({ type: 'answerTest', phase: 'pre', itemId: item.id, choice: i < 2 ? item.correct : wrong(item.correct, item.options.length), ms: 5000 }))
   if (passed('guess')) apply({ type: 'guessCount', count: 4 })
   for (const topic of TOPIC_NUMBERS) {
@@ -29,6 +31,10 @@ export function devStateFor(target: ScreenId, current: StudyState): StudyState {
     )
   }
   if (passed('post')) POST_ORDER.forEach((index, i) => apply({ type: 'answerTest', phase: 'post', itemId: TEST[index].id, choice: i === 0 ? wrong(TEST[index].correct, TEST[index].options.length) : TEST[index].correct, ms: 4000 }))
-  if (passed('survey')) apply({ type: 'survey', ratings: [4, 4, 5, 2, 4, 1], comment: '' })
+  if (passed('survey')) {
+    const items = [...SHARED_SURVEY, ...getGameLayer(current.condition).surveyItems]
+    const answers = Object.fromEntries(items.map((item, i) => [item.id, item.kind === 'scale' ? (i % 4) + 1 : 'Sample open answer']))
+    apply({ type: 'survey', answers, ms: 60000 })
+  }
   return { ...state, screen: target }
 }

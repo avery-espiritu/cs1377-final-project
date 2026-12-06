@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { SurveyItem } from '../content/survey.ts'
 import type { GameScreenId, ScreenId, StudyState, TopicNumber } from '../study/types.ts'
 
 export type AnswerResult = {
@@ -24,4 +25,6 @@ export type GameLayer = {
   TopicSummary?: ComponentType<{ topic: TopicNumber }>
   /** Debrief paragraph on the final screen. */
   debrief?: string
+  /** This condition's exit-survey items, shown after the shared ones. */
+  surveyItems: SurveyItem[]
 }

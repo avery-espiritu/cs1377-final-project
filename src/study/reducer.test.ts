@@ -84,6 +84,40 @@ describe('rereads', () => {
   })
 })
 
+describe('exit survey', () => {
+  const scaleAnswers = { 's-1': 1, 's-2': 2, 's-3': 3, 's-4': 4, 's-5': 3, 's-6': 2, 'sc-1': 1, 'sc-2': 4 }
+  const stored = {
+    's-1': 'Strongly disagree',
+    's-2': 'Disagree',
+    's-3': 'Agree',
+    's-4': 'Strongly agree',
+    's-5': 'Agree',
+    's-6': 'Disagree',
+    'sc-1': 'Strongly disagree',
+    'sc-2': 'Strongly agree',
+  }
+
+  it('stores scale answers as labels and the time on the screen', () => {
+    const state = run(start(), { type: 'survey', answers: { ...scaleAnswers, 'sc-open': '  More quizzes  ' }, ms: 42000 })
+    expect(state.survey).toEqual({ ...stored, 'sc-open': 'More quizzes' })
+    expect(state.surveyMs).toBe(42000)
+  })
+
+  it('leaves a blank open answer out of the record', () => {
+    expect(run(start(), { type: 'survey', answers: { ...scaleAnswers, 'sc-open': '   ' }, ms: 1 }).survey).toEqual(stored)
+  })
+
+  it('rejects the survey if a required scale item is missing or out of range', () => {
+    const { 'sc-2': _, ...missing } = scaleAnswers
+    expect(run(start(), { type: 'survey', answers: missing, ms: 1 }).surveyMs).toBeNull()
+    expect(run(start(), { type: 'survey', answers: { ...scaleAnswers, 's-1': 5 }, ms: 1 }).surveyMs).toBeNull()
+  })
+
+  it("ignores items that belong to other conditions", () => {
+    expect(run(start(), { type: 'survey', answers: { ...scaleAnswers, 'sl-1': 4 }, ms: 1 }).survey).not.toHaveProperty('sl-1')
+  })
+})
+
 describe('flow and completion code', () => {
   it('orders the control flow with per-topic lesson screens', () => {
     expect(buildFlow('control')).toEqual(['welcome', 'about', 'pre', 'guess', 'read-1', 'quiz-1', 'results-1', 'read-2', 'quiz-2', 'results-2', 'read-3', 'quiz-3', 'results-3', 'post', 'survey', 'done'])

@@ -3,8 +3,15 @@ import { TEST } from '../content/test.ts'
 import { useGame } from '../game/useGame.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
 
+const saveMessage = {
+  idle: 'Saving your responses...',
+  saving: 'Saving your responses...',
+  saved: 'Your responses have been saved. You can close this page.',
+  retrying: 'Please keep this page open while we finish saving',
+} as const
+
 export function Done() {
-  const { state } = useStudy()
+  const { state, finalSave } = useStudy()
   const { debrief } = useGame()
 
   return (
@@ -14,7 +21,9 @@ export function Done() {
         <path d="M7 12.5l3 3 7-7" />
       </svg>
       <h1 className="m-0 mb-2 font-serif text-[32px] font-bold">Thank you, you're all done</h1>
-      <p className="m-0 mb-7 text-ink-secondary">Your responses have been saved. You can close this page.</p>
+      <p role="status" className="m-0 mb-7 text-ink-secondary">
+        {saveMessage[finalSave]}
+      </p>
       <div className="mb-5 grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
         <div className="rounded-xl bg-surface p-[18px]">
           <div className="text-[13px] text-muted">Before the lesson</div>
@@ -30,10 +39,6 @@ export function Done() {
         </div>
       </div>
       {debrief && <p className="m-0 mb-5 rounded-[10px] bg-surface px-4 py-3 text-left text-sm text-ink-secondary">{debrief}</p>}
-      <div className="inline-flex flex-col gap-1 rounded-xl border-[1.5px] border-dashed border-placeholder px-6 py-3.5">
-        <span className="text-[13px] text-muted">Completion code for course credit</span>
-        <span className="font-serif text-[22px] font-bold tracking-[0.08em]">{state.completionCode}</span>
-      </div>
     </Card>
   )
 }

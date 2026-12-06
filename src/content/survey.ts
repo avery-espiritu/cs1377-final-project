@@ -2,14 +2,46 @@ export type SurveyItem = {
   /** Stored in saved data. Never change an existing id. */
   id: string
   text: string
+  kind: 'scale' | 'open'
+  required: boolean
 }
 
-/** Rated 1 (strongly disagree) to 5 (strongly agree). */
-export const SURVEY: SurveyItem[] = [
-  { id: 'survey-1', text: 'I enjoyed the lesson.' },
-  { id: 'survey-2', text: 'I felt motivated while learning.' },
-  { id: 'survey-3', text: 'I tried hard to learn the material.' },
-  { id: 'survey-4', text: 'I felt under pressure during the lesson.' },
-  { id: 'survey-5', text: 'I felt in control of how I learned.' },
-  { id: 'survey-6', text: 'I already knew about this topic before today.' },
+/** Labels for scale answers, stored under each item id in this order (values 1-4 in the UI map to these strings). There is deliberately no neutral option. */
+export const SCALE_LABELS = ['Strongly disagree', 'Disagree', 'Agree', 'Strongly agree'] as const
+
+const scale = (id: string, text: string): SurveyItem => ({ id, text, kind: 'scale', required: true })
+const open = (id: string, text: string): SurveyItem => ({ id, text, kind: 'open', required: false })
+
+/** Shown to everyone, before the condition's own items. */
+export const SHARED_SURVEY: SurveyItem[] = [
+  scale('s-1', 'I felt like I was competing with others.'),
+  scale('s-2', 'I felt pressured by time.'),
+  scale('s-3', 'I was working toward goals I chose.'),
+  scale('s-4', 'I enjoyed this activity.'),
+  scale('s-5', 'I put a lot of effort into this.'),
+  scale('s-6', "The app's features helped me learn the material."),
+]
+
+export const CONTROL_SURVEY: SurveyItem[] = [
+  scale('sc-1', 'I would have liked more motivating features.'),
+  scale('sc-2', 'I stayed engaged without them.'),
+  open('sc-open', 'What would have kept you more engaged?'),
+]
+
+export const LEADERBOARD_SURVEY: SurveyItem[] = [
+  scale('sl-1', 'Seeing my rank made me try harder.'),
+  scale('sl-2', 'I worried about falling behind.'),
+  open('sl-open', 'How did the leaderboard change how you studied?'),
+]
+
+export const QUESTS_SURVEY: SurveyItem[] = [
+  scale('sq-1', 'Choosing goals helped me focus.'),
+  scale('sq-2', 'Badges felt rewarding, not distracting.'),
+  open('sq-open', 'How did the quests change how you studied?'),
+]
+
+export const TIMED_SURVEY: SurveyItem[] = [
+  scale('st-1', 'The timer kept me focused.'),
+  scale('st-2', 'I rushed answers because of it.'),
+  open('st-open', 'How did the timer change how you studied?'),
 ]

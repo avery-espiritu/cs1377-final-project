@@ -1,16 +1,19 @@
-import { SURVEY } from '../content/survey.ts'
+import { SCALE_LABELS, SHARED_SURVEY } from '../content/survey.ts'
 import { POST_ORDER, TEST } from '../content/test.ts'
+import { getGameLayer } from '../game/layers.ts'
 import { isTopicComplete, isTopicUnlocked, lessonScreen, nextLessonQuestion, parseLessonScreen } from './progress.ts'
 import type { AboutAnswer, Condition, ScreenId, StudyState, TopicNumber } from './types.ts'
 
 export type StudyAction =
   | { type: 'goTo'; screen: ScreenId; at: number }
   | { type: 'consent'; at: number }
-  | { type: 'about'; about: { ttt: AboutAnswer; brown: AboutAnswer } }
+  | { type: 'about'; about: { tft: AboutAnswer; brown: AboutAnswer; firstName: string; lastName: string } }
   | { type: 'answerTest'; phase: 'pre' | 'post'; itemId: string; choice: number; ms: number }
   | { type: 'guessCount'; count: number }
   | { type: 'answerLesson'; topic: TopicNumber; itemId: string; choice: number | null; ms: number }
-  | { type: 'survey'; ratings: number[]; comment: string }
+  /** Scale answers arrive as 1-4 from the UI; they are stored as SCALE_LABELS strings. */
+  | { type: 'survey'; answers: Record<string, number | string>; ms: number }
+  | { type: 'assign'; condition: Condition; at: number }
   | { type: 'restore'; state: StudyState }
 
 export function createInitialState({ now, completionCode, condition = 'control' }: { now: number; completionCode: string; condition?: Condition }): StudyState {
@@ -19,7 +22,7 @@ export function createInitialState({ now, completionCode, condition = 'control' 
     screen: 'welcome',
     startedAt: now,
     consentAt: null,
-    about: { ttt: null, brown: null },
+    about: { tft: null, brown: null, firstName: '', lastName: '' },
     pre: [],
     post: [],
     preScore: 0,
@@ -27,7 +30,8 @@ export function createInitialState({ now, completionCode, condition = 'control' 
     guessCount: null,
     lessonAnswers: [],
     rereads: [],
-    survey: { ratings: [], comment: '' },
+    survey: {},
+    surveyMs: null,
     completionCode,
   }
 }
@@ -52,6 +56,8 @@ export function studyReducer(state: StudyState, action: StudyAction): StudyState
     }
     case 'consent':
       return { ...state, consentAt: state.consentAt ?? action.at }
+    case 'assign':
+      return { ...state, condition: action.condition, consentAt: state.consentAt ?? action.at }
     case 'about':
       return { ...state, about: action.about }
     case 'answerTest': {
@@ -73,12 +79,27 @@ export function studyReducer(state: StudyState, action: StudyAction): StudyState
       return { ...state, lessonAnswers: [...state.lessonAnswers, answer] }
     }
     case 'survey': {
-      const valid = action.ratings.length === SURVEY.length && action.ratings.every(rating => Number.isInteger(rating) && rating >= 1 && rating <= 5)
-      return valid ? { ...state, survey: { ratings: action.ratings, comment: action.comment } } : state
+      const survey = cleanSurvey(state, action.answers)
+      return survey ? { ...state, survey, surveyMs: action.ms } : state
     }
     case 'restore':
       return action.state
   }
+}
+
+/** Keeps only this condition's items; returns null if a required scale item is missing or out of range. */
+function cleanSurvey(state: StudyState, answers: Record<string, number | string>) {
+  const survey: Record<string, string> = {}
+  for (const item of [...SHARED_SURVEY, ...getGameLayer(state.condition).surveyItems]) {
+    const answer = answers[item.id]
+    if (item.kind === 'scale') {
+      if (typeof answer === 'number' && validChoice(answer - 1, SCALE_LABELS.length)) survey[item.id] = SCALE_LABELS[answer - 1]
+      else if (item.required) return null
+    } else if (typeof answer === 'string' && answer.trim()) {
+      survey[item.id] = answer.trim()
+    }
+  }
+  return survey
 }
 
 function validChoice(choice: number, optionCount: number) {

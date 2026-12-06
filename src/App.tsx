@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Header } from './components/Header.tsx'
-import { ready } from './firebase.ts'
 import { useGame } from './game/useGame.ts'
 import { AboutYou } from './screens/AboutYou.tsx'
 import { Done } from './screens/Done.tsx'
@@ -18,8 +17,6 @@ import { Welcome } from './screens/Welcome.tsx'
 import { isLessonArea, stepFor } from './study/flow.ts'
 import { parseLessonScreen } from './study/progress.ts'
 import { StudyProvider, useStudy } from './study/StudyProvider.tsx'
-
-ready.then((c) => console.log('signed in as', c.user.uid));
 
 const DevJump = import.meta.env.DEV ? lazy(() => import('./dev/DevJump.tsx')) : null
 
@@ -62,13 +59,21 @@ function CurrentScreen() {
 }
 
 function StudyShell() {
-  const { state } = useStudy()
+  const { state, ready } = useStudy()
   const { HeaderChip } = useGame()
   const mainRef = useFocusOnChange<HTMLElement>(state.screen)
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [state.screen])
+
+  if (!ready) {
+    return (
+      <div className="grid min-h-dvh place-items-center text-muted">
+        <p className="m-0">Loading…</p>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-dvh">

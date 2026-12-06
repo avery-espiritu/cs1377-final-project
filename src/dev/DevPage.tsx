@@ -14,7 +14,8 @@ import { QuestionCard } from '../components/QuestionCard.tsx'
 import { STEPS, Stepper } from '../components/Stepper.tsx'
 import { GOALS } from '../content/goals.ts'
 import { QUIZ } from '../content/lessonQuiz.ts'
-import { SURVEY } from '../content/survey.ts'
+import { CONTROL_SURVEY, LEADERBOARD_SURVEY, QUESTS_SURVEY, SHARED_SURVEY, TIMED_SURVEY } from '../content/survey.ts'
+import type { SurveyItem } from '../content/survey.ts'
 import { POST_ORDER, TEST } from '../content/test.ts'
 import { TOPICS } from '../content/topics.ts'
 import type { LessonQuestion, Question } from '../content/types.ts'
@@ -23,6 +24,14 @@ const sources: { label: string; questions: (Question | LessonQuestion)[]; hint?:
   { label: 'Pre-quiz', questions: TEST, hint: 'It’s fine not to know these. Pick your best guess.' },
   { label: 'Final quiz', questions: POST_ORDER.map(index => TEST[index]), hint: 'Answer from what you learned. There’s no time limit.' },
   ...TOPICS.map((topic, index) => ({ label: `Topic ${index + 1} quiz`, questions: QUIZ[index] })),
+]
+
+const surveySets: [string, SurveyItem[]][] = [
+  ['Shared', SHARED_SURVEY],
+  ['Control', CONTROL_SURVEY],
+  ['Leaderboard', LEADERBOARD_SURVEY],
+  ['Quests', QUESTS_SURVEY],
+  ['Timed', TIMED_SURVEY],
 ]
 
 const answerStates: AnswerState[] = ['idle', 'selected', 'correct', 'incorrect', 'disabled']
@@ -245,13 +254,18 @@ export default function DevPage() {
             </Card>
             <Card>
               <h3 className="m-0 mb-3 font-serif text-xl font-bold">SURVEY</h3>
-              <ul className="m-0 flex flex-col gap-2 pl-5">
-                {SURVEY.map(item => (
-                  <li key={item.id}>
-                    {item.text} <code className="text-muted">{item.id}</code>
-                  </li>
-                ))}
-              </ul>
+              {surveySets.map(([name, items]) => (
+                <div key={name} className="mb-3">
+                  <div className="text-[13px] font-semibold text-muted uppercase">{name}</div>
+                  <ul className="m-0 flex flex-col gap-1 pl-5">
+                    {items.map(item => (
+                      <li key={item.id}>
+                        {item.text} <code className="text-muted">{item.id}</code> <span className="text-[13px] text-muted">{item.kind}{item.required ? '' : ', optional'}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </Card>
           </div>
         </Section>

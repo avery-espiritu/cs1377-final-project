@@ -19,6 +19,9 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
+# Firebase Admin service-account keys
+keys/
+
 # Editor / OS
 .vscode/*
 !.vscode/extensions.json
