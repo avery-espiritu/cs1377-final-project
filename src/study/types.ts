@@ -8,7 +8,7 @@ export type TopicNumber = (typeof TOPIC_NUMBERS)[number]
 export type LessonView = 'read' | 'quiz' | 'results'
 export type LessonScreenId = `${LessonView}-${TopicNumber}`
 /** Screens that only some conditions add to the flow. */
-export type GameScreenId = 'goals'
+export type GameScreenId = 'goals' | 'brief-leaderboard' | 'brief-timed'
 export type ScreenId = 'welcome' | 'about' | 'pre' | 'guess' | LessonScreenId | 'post' | 'survey' | 'done' | GameScreenId
 
 export type TestAnswer = {

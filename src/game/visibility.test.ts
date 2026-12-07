@@ -13,6 +13,8 @@ describe('game UI visibility', () => {
     expect(isLessonArea('quiz-1')).toBe(true)
     expect(isLessonArea('results-1')).toBe(true)
     expect(isLessonArea('goals')).toBe(true)
+    expect(isLessonArea('brief-leaderboard')).toBe(true)
+    expect(isLessonArea('brief-timed')).toBe(true)
   })
 
   it('registers a distinct layer for every condition with no control fallback', () => {
@@ -21,6 +23,9 @@ describe('game UI visibility', () => {
     expect(getGameLayer('timed').questionTimer?.seconds).toBe(10)
     expect(getGameLayer('timed').ReadingTimer).toBeTypeOf('function')
     expect(getGameLayer('quests').extraScreens.map(extra => extra.id)).toEqual(['goals'])
+    expect(getGameLayer('leaderboard').extraScreens.map(extra => extra.id)).toEqual(['brief-leaderboard'])
+    expect(getGameLayer('timed').extraScreens.map(extra => extra.id)).toEqual(['brief-timed'])
+    expect(getGameLayer('control').extraScreens).toEqual([])
     expect(getGameLayer('leaderboard').debrief).toMatch(/simulated/)
     expect(getGameLayer('control').HeaderChip).not.toBe(getGameLayer('leaderboard').HeaderChip)
   })

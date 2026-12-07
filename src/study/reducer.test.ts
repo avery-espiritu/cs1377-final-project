@@ -157,6 +157,12 @@ describe('flow and completion code', () => {
     expect(buildFlow('quests').slice(0, 6)).toEqual(['welcome', 'about', 'pre', 'guess', 'goals', 'read-1'])
   })
 
+  it('inserts leaderboard and timed brief screens right after guess count', () => {
+    expect(buildFlow('leaderboard').slice(0, 6)).toEqual(['welcome', 'about', 'pre', 'guess', 'brief-leaderboard', 'read-1'])
+    expect(buildFlow('timed').slice(0, 6)).toEqual(['welcome', 'about', 'pre', 'guess', 'brief-timed', 'read-1'])
+    expect(buildFlow('control').slice(0, 5)).toEqual(['welcome', 'about', 'pre', 'guess', 'read-1'])
+  })
+
   it('generates 6 uppercase letters or digits', () => {
     for (let i = 0; i < 50; i++) expect(generateCompletionCode()).toMatch(/^[A-Z0-9]{6}$/)
   })

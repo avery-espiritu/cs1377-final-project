@@ -242,9 +242,23 @@ function GoalsScreen() {
     <Card width="full" padding="lg">
       <Eyebrow>Before you start</Eyebrow>
       <h1 className="m-0 mb-2 font-serif text-[30px] font-bold">Choose your goals</h1>
-      <p className="m-0 mb-2 text-ink-secondary">
-        Pick up to {MAX_CHOSEN_GOALS} goals to work toward. Each one earns a badge when you reach it. You can change them later from the sidebar.
+      <p className="m-0 mb-4 text-ink-secondary">
+        This lesson includes optional goals. Pick challenges to work toward while you read and take the quizzes. When you complete a chosen goal, you earn its badge.
       </p>
+      <ul className="m-0 mb-5 list-none rounded-2xl border border-quests-card-border bg-quests-card p-5 text-quests-body">
+        <li className="relative m-0 mb-3 pl-6 text-[15px] leading-snug">
+          <span aria-hidden className="absolute top-1.5 left-0 size-2 rounded-full bg-quests-accent" />
+          Choose up to {MAX_CHOSEN_GOALS} goals. You can skip for now, or change them later from the sidebar.
+        </li>
+        <li className="relative m-0 mb-3 pl-6 text-[15px] leading-snug">
+          <span aria-hidden className="absolute top-1.5 left-0 size-2 rounded-full bg-quests-accent" />
+          Badges only unlock for goals you selected — meeting a goal you didn’t pick doesn’t award it.
+        </li>
+        <li className="relative m-0 pl-6 text-[15px] leading-snug">
+          <span aria-hidden className="absolute top-1.5 left-0 size-2 rounded-full bg-quests-accent" />
+          Track progress in the sidebar as you move through the three topics.
+        </li>
+      </ul>
       <p className="m-0 mb-6 text-sm font-semibold text-quests-ink" aria-live="polite">
         {count} of {MAX_CHOSEN_GOALS} selected
         {atLimit ? ' | deselect one to pick a different goal' : ''}

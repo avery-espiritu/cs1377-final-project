@@ -2,6 +2,7 @@ import { LEADERBOARD_SURVEY } from '../content/survey.ts'
 import { currentAttempt } from '../study/progress.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
 import type { StudyState } from '../study/types.ts'
+import { GameBrief } from './GameBrief.tsx'
 import type { AnswerOutcome, AnswerResult, GameLayer } from './types.ts'
 
 export const LEADERBOARD_RETAKE_NOTE = 'Retakes don’t add points. Only your first try on each topic counts toward the leaderboard.'
@@ -128,11 +129,28 @@ function TopicSummary() {
   )
 }
 
+function BriefScreen() {
+  return (
+    <GameBrief
+      title="Leaderboard Condition"
+      lead="During this lesson you’ll earn points and see how you rank against other learners. Your goal is to finish as high on the board as you can."
+      panelClassName="border-leaderboard-card-border bg-leaderboard-card text-leaderboard-body"
+      bulletClassName="bg-leaderboard-you"
+      points={[
+        'Earn 100 points for each quiz question you get right on your first try.',
+        'Retakes don’t add points. Only your first attempt on each topic counts.',
+        'Your rank updates as you go. You’ll see the full board in the sidebar while you study.',
+        'Aim high: more correct first-try answers means a better rank.',
+      ]}
+    />
+  )
+}
+
 export const leaderboard: GameLayer = {
   HeaderChip,
   Sidebar,
   onAnswer: leaderboardOnAnswer,
-  extraScreens: [],
+  extraScreens: [{ id: 'brief-leaderboard', after: 'guess', Component: BriefScreen }],
   TopicSummary,
   debrief:
     'About this study: some people saw a leaderboard during the lesson. The other learners on it were simulated, not real people. We compared how different lesson designs affect learning.',

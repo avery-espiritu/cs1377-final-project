@@ -4,6 +4,7 @@ import { logEvent } from '../study/log.ts'
 import { currentAttempt, isTopicComplete, lessonScreen } from '../study/progress.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
 import type { StudyState, TopicNumber } from '../study/types.ts'
+import { GameBrief } from './GameBrief.tsx'
 import type { AnswerOutcome, AnswerResult, GameLayer } from './types.ts'
 
 export const TIMED_RETAKE_NOTE = 'Retakes don’t add to your score. Only your first try earns points and speed bonuses.'
@@ -204,13 +205,34 @@ function ReadingTimer({ topic }: { topic: TopicNumber }) {
   )
 }
 
+function BriefScreen() {
+  return (
+    <GameBrief
+      title="Timed Condition"
+      lead="This lesson uses timers on both the readings and the quizzes. Your goal is to learn the material and score as many points as you can before time runs out."
+      panelClassName="border-timed-card-border bg-timed-card text-timed-body"
+      bulletClassName="bg-timed-bar"
+      points={[
+        <>
+          Each reading has a time budget: <strong>4 minutes</strong> for section 1, and <strong>3 minutes</strong> for sections 2 and 3. When it hits zero, you move to that topic’s quiz.
+        </>,
+        <>
+          Each quiz question has a <strong>{TIME_SECONDS}-second</strong> countdown. Answer before it ends when you can.
+        </>,
+        'A right answer on your first try earns 100 points, plus a speed bonus of 5 points for every second left.',
+        'Retakes don’t add to your score. You’ll see your running total in the sidebar.',
+      ]}
+    />
+  )
+}
+
 export const timed: GameLayer = {
   HeaderChip,
   Sidebar,
   onAnswer: timedOnAnswer,
   questionTimer: { seconds: TIME_SECONDS },
   ReadingTimer,
-  extraScreens: [],
+  extraScreens: [{ id: 'brief-timed', after: 'guess', Component: BriefScreen }],
   TopicSummary,
   badgeClassName: 'rounded-full bg-timed-badge px-3 py-1 text-sm font-bold text-timed-ink',
   retakeNote: TIMED_RETAKE_NOTE,

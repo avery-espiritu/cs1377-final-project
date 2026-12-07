@@ -25,7 +25,7 @@ export function nextScreen(flow: ScreenId[], current: ScreenId): ScreenId | unde
 
 /** Lesson screens and condition-specific screens; the only places game elements may appear. */
 export function isLessonArea(screen: ScreenId) {
-  return parseLessonScreen(screen) !== null || screen === 'goals'
+  return parseLessonScreen(screen) !== null || screen === 'goals' || screen === 'brief-leaderboard' || screen === 'brief-timed'
 }
 
 const steps: Partial<Record<ScreenId, number>> = { welcome: 0, about: 0, pre: 1, guess: 1, post: 3, survey: 4, done: 5 }
