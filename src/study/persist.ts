@@ -30,8 +30,6 @@ export type ParticipantCreate = Omit<ParticipantProgress, 'game'> & {
   appVersion: string
   device: { ua: string; w: number; h: number }
   game: Record<string, unknown>
-  /** TEMP testing flag for forced condition picks. Remove with the picker. */
-  testOverride?: true
 }
 
 /** Firestore rejects `undefined`; strip it so setDoc never throws synchronously. */

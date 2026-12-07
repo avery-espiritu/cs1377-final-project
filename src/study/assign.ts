@@ -1,8 +1,7 @@
-import { doc, getDoc, runTransaction, serverTimestamp, setDoc } from 'firebase/firestore'
+import { doc, getDoc, runTransaction, serverTimestamp } from 'firebase/firestore'
 import { auth, db } from '../firebase.ts'
 import { participantRef, progressFields } from './persist.ts'
 import type { ParticipantCreate } from './persist.ts'
-import { CONDITIONS } from './schedule.ts'
 import type { Condition, StudyState } from './types.ts'
 
 export type AssignResult = {
@@ -21,7 +20,7 @@ function device() {
   return { ua: navigator.userAgent, w: window.innerWidth, h: window.innerHeight }
 }
 
-function createPayload(state: StudyState, condition: Condition, slot: number, testOverride = false): ParticipantCreate {
+function createPayload(state: StudyState, condition: Condition, slot: number): ParticipantCreate {
   return {
     ...progressFields(state),
     condition,
@@ -31,21 +30,14 @@ function createPayload(state: StudyState, condition: Condition, slot: number, te
     startedAt: serverTimestamp(),
     appVersion: import.meta.env.VITE_APP_VERSION || 'local',
     device: device(),
-    ...(testOverride ? { testOverride: true } : {}),
   }
-}
-
-export function isCondition(value: string): value is Condition {
-  return (CONDITIONS as string[]).includes(value)
 }
 
 /**
  * Assigns a condition from the schedule and creates participants/{uid}.
  * Must run after `ready`, and with state already consented.
- *
- * TEMP: `forceCondition` is for the testing picker (VITE_ALLOW_CONDITION_PICKER). Remove later.
  */
-export async function assignParticipant(state: StudyState, forceCondition?: Condition): Promise<AssignResult> {
+export async function assignParticipant(state: StudyState): Promise<AssignResult> {
   const uid = auth.currentUser?.uid
   if (!uid) throw new AssignError()
 
@@ -55,20 +47,6 @@ export async function assignParticipant(state: StudyState, forceCondition?: Cond
     return {
       condition: data.condition as Condition,
       slot: typeof data.slot === 'number' ? data.slot : -1,
-    }
-  }
-
-  if (forceCondition) {
-    try {
-      await setDoc(participantRef(uid), createPayload(state, forceCondition, -1, true))
-      return { condition: forceCondition, slot: -1 }
-    } catch (error) {
-      console.error(error)
-      const code = error && typeof error === 'object' && 'code' in error ? String((error as { code: unknown }).code) : ''
-      if (code.includes('permission-denied')) {
-        throw new AssignError('Condition picker needs updated Firestore rules published in the Firebase console.')
-      }
-      throw new AssignError()
     }
   }
 
