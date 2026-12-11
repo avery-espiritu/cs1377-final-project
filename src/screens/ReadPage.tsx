@@ -20,7 +20,7 @@ export function ReadPage({ topic }: { topic: TopicNumber }) {
         <Eyebrow>
           Topic {topic} of {TOPICS.length} | Read
         </Eyebrow>
-        <h1 className="m-0 mb-6 font-serif text-[34px] leading-[1.15] font-bold">{content.title}</h1>
+        <h1 className="m-0 mb-6 font-serif text-[26px] leading-[1.15] font-bold sm:text-[34px]">{content.title}</h1>
         <div className="flex max-w-[700px] flex-col gap-5">
           {content.sections.map((section, index) => (
             <section key={section.heading ?? index}>
@@ -34,8 +34,8 @@ export function ReadPage({ topic }: { topic: TopicNumber }) {
           <figcaption className="mt-2 text-sm text-muted">{content.img.alt}</figcaption>
         </figure>
         {content.quote && (
-          <figure className="m-0 mb-7 rounded-xl bg-ink px-7 py-6 text-surface">
-            <blockquote className="m-0 mb-2.5 font-serif text-xl leading-[1.4]">“{content.quote}”</blockquote>
+          <figure className="m-0 mb-7 rounded-xl bg-ink px-5 py-5 text-surface sm:px-7 sm:py-6">
+            <blockquote className="m-0 mb-2.5 font-serif text-lg leading-[1.4] sm:text-xl">“{content.quote}”</blockquote>
             <figcaption className="text-sm text-on-dark-muted">
               {content.quoteUrl ? (
                 <a href={content.quoteUrl} target="_blank" rel="noreferrer" className="text-inherit underline decoration-on-dark-muted/50 underline-offset-2 hover:decoration-surface">
@@ -61,7 +61,7 @@ export function ReadPage({ topic }: { topic: TopicNumber }) {
       </Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-sm text-muted">Next: {QUIZ[topic - 1].length} questions on this topic</span>
-        <Button onClick={() => goTo(lessonScreen('quiz', topic))}>{complete ? 'See your quiz results' : 'I’m ready for the quiz'}</Button>
+        <Button onClick={() => goTo(lessonScreen('quiz', topic))} className="w-full sm:w-auto">{complete ? 'See your quiz results' : 'I’m ready for the quiz'}</Button>
       </div>
     </>
   )

@@ -182,7 +182,7 @@ function ReadingTimer({ topic }: { topic: TopicNumber }) {
   const ratio = allotment > 0 ? left / allotment : 0
 
   return (
-    <div className="sticky top-0 z-30 mb-4 rounded-xl border border-timed-card-border bg-timed-card/95 px-4 py-3 shadow-sm backdrop-blur-sm">
+    <div className="sticky top-0 z-30 mb-4 rounded-xl border border-timed-card-border bg-timed-card/95 px-3.5 py-2.5 shadow-sm backdrop-blur-sm sm:px-4 sm:py-3">
       <div className="flex items-center gap-3">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="shrink-0 text-timed-ink" strokeWidth="2" aria-hidden>
           <circle cx="12" cy="13" r="8" />
@@ -198,7 +198,7 @@ function ReadingTimer({ topic }: { topic: TopicNumber }) {
           <div className="h-2 rounded-full bg-timed-track">
             <div className={`h-2 rounded-full ${urgent ? 'bg-incorrect' : 'bg-timed-bar'}`} style={{ width: `${Math.round(100 * ratio)}%` }} />
           </div>
-          <p className="m-0 mt-1.5 text-[13px] text-timed-body">About {Math.round(allotment / 60)} minutes for this topic. When time’s up you’ll go to the quiz.</p>
+          <p className="m-0 mt-1.5 hidden text-[13px] text-timed-body sm:block">About {Math.round(allotment / 60)} minutes for this topic. When time’s up you’ll go to the quiz.</p>
         </div>
       </div>
     </div>

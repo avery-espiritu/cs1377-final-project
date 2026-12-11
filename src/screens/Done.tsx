@@ -20,7 +20,7 @@ export function Done() {
         <circle cx="12" cy="12" r="10" />
         <path d="M7 12.5l3 3 7-7" />
       </svg>
-      <h1 className="m-0 mb-2 font-serif text-[32px] font-bold">Thank you! You've completed the study!</h1>
+      <h1 className="m-0 mb-2 font-serif text-[26px] font-bold sm:text-[32px]">Thank you! You've completed the study!</h1>
       <p role="status" className="m-0 mb-7 text-ink-secondary">
         {saveMessage[finalSave]}
       </p>

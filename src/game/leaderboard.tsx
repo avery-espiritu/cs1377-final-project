@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { LEADERBOARD_SURVEY } from '../content/survey.ts'
 import { currentAttempt } from '../study/progress.ts'
 import { useStudy } from '../study/StudyProvider.tsx'
@@ -94,27 +95,59 @@ function HeaderChip() {
   )
 }
 
+/**
+ * Phone view: two places above you, you, and one place below (when someone is below).
+ * Ranks are 1-based positions in the full board.
+ */
+export function nearbyRows(rows: LeaderboardRow[]) {
+  const index = rows.findIndex(row => row.you)
+  const start = Math.max(0, index - 2)
+  const end = Math.min(rows.length, index + 2)
+  return rows.slice(start, end).map((row, offset) => ({ row, rank: start + offset + 1 }))
+}
+
+function LeaderRow({ row, rank }: { row: LeaderboardRow; rank: number }) {
+  return (
+    <li className={`flex gap-2 rounded-lg px-2.5 py-2 text-sm ${row.you ? 'bg-leaderboard-you font-semibold text-white' : 'bg-white text-ink'}`}>
+      <span className="w-7 shrink-0">#{rank}</span>
+      <span className="min-w-0 flex-1 truncate">{row.name}</span>
+      <span className="shrink-0">{row.pts}</span>
+    </li>
+  )
+}
+
 function Sidebar() {
   const { state } = useStudy()
   const { rows } = rankOf(state)
+  const [expanded, setExpanded] = useState(false)
+  const mobileRows = expanded ? rows.map((row, index) => ({ row, rank: index + 1 })) : nearbyRows(rows)
+
   return (
     <div className="rounded-2xl border border-leaderboard-card-border bg-leaderboard-card p-[18px]">
       <div className="mb-1 flex items-baseline justify-between">
         <span className="font-bold text-leaderboard-ink">Current Leaderboard</span>
       </div>
       <p className="m-0 mb-3 text-[13px] text-leaderboard-body">100 points for each quiz question you get right on your first try. Retakes don’t add points.</p>
-      <ol className="m-0 flex list-none flex-col gap-1 p-0 tabular-nums">
+      {/* Desktop: full board. */}
+      <ol className="m-0 hidden list-none flex-col gap-1 p-0 tabular-nums md:flex">
         {rows.map((row, index) => (
-          <li
-            key={row.name}
-            className={`flex gap-2 rounded-lg px-2.5 py-2 text-sm ${row.you ? 'bg-leaderboard-you font-semibold text-white' : 'bg-white text-ink'}`}
-          >
-            <span className="w-7 shrink-0">#{index + 1}</span>
-            <span className="min-w-0 flex-1 truncate">{row.name}</span>
-            <span className="shrink-0">{row.pts}</span>
-          </li>
+          <LeaderRow key={row.name} row={row} rank={index + 1} />
         ))}
       </ol>
+      {/* Phone: nearby rows by default, expandable to the full board. */}
+      <ol aria-label="Your place on the leaderboard" className="m-0 flex list-none flex-col gap-1 p-0 tabular-nums md:hidden">
+        {mobileRows.map(({ row, rank }) => (
+          <LeaderRow key={row.name} row={row} rank={rank} />
+        ))}
+      </ol>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(open => !open)}
+        className="mt-2 flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-leaderboard-card-border bg-white/80 text-xs font-semibold text-leaderboard-ink md:hidden"
+      >
+        {expanded ? 'Show less ▴' : `Show full leaderboard (${rows.length}) ▾`}
+      </button>
     </div>
   )
 }

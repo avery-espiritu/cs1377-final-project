@@ -17,9 +17,9 @@ export function GuessCount() {
           <h1 className="m-0">How many of the questions on the pre-quiz did you guess on?</h1>
         </legend>
         <p className="m-0 mb-5 text-muted">Please be honest! Guessing is completely expected given the topic, this will help us read your answers correctly :)</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap">
           {Array.from({ length: TEST.length + 1 }, (_, n) => (
-            <ChoiceButton key={n} square selected={count === n} onClick={() => setCount(n)}>
+            <ChoiceButton key={n} square selected={count === n} onClick={() => setCount(n)} className="w-full sm:w-[52px]">
               {n}
             </ChoiceButton>
           ))}

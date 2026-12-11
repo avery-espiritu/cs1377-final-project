@@ -172,7 +172,7 @@ export function QuizPage({ topic }: { topic: TopicNumber }) {
             />
           )}
         </div>
-        <div className="mt-[18px] flex flex-wrap justify-between gap-3">
+        <div className="sticky bottom-0 z-20 -mx-6 -mb-6 mt-[18px] flex flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-card-border bg-white/95 px-6 py-3.5 backdrop-blur-sm sm:static sm:mx-0 sm:mb-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
           <span>
             {!result && (
               <Button variant="secondary" onClick={() => record(null)}>

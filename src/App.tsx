@@ -78,7 +78,7 @@ function StudyShell() {
   return (
     <div className="min-h-dvh">
       <Header step={stepFor(state.screen)} gameChip={isLessonArea(state.screen) ? <HeaderChip /> : undefined} />
-      <main ref={mainRef} className="mx-auto max-w-[1180px] px-6 pt-8 pb-16">
+      <main ref={mainRef} className="mx-auto max-w-[1180px] px-4 pt-5 pb-20 sm:px-6 sm:pt-8 sm:pb-16">
         <CurrentScreen />
       </main>
     </div>

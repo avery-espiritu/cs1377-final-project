@@ -39,7 +39,7 @@ export function AboutYou() {
   return (
     <Card>
       <Eyebrow>Before you start</Eyebrow>
-      <h1 className="m-0 mb-2 font-serif text-[30px] font-bold">A few quick questions about you</h1>
+      <h1 className="m-0 mb-2 font-serif text-[26px] font-bold sm:text-[30px]">A few quick questions about you</h1>
       <p className="m-0 mb-6 text-muted">This won't change your lesson experience, just for us to know who participated.</p>
       <div className="mb-7 flex flex-col gap-[22px]">
         {QUESTIONS.map(question => {
@@ -93,11 +93,11 @@ export function AboutYou() {
       </div>
       <div className="flex flex-wrap items-center justify-end gap-3">
         {needsName && !!tft && !!brown && (
-          <Button variant="secondary" onClick={() => finish({ firstName: '', lastName: '' })}>
+          <Button variant="secondary" onClick={() => finish({ firstName: '', lastName: '' })} className="w-full sm:w-auto">
             Skip name
           </Button>
         )}
-        <Button disabled={!canContinue} onClick={() => finish({ firstName, lastName })}>
+        <Button disabled={!canContinue} onClick={() => finish({ firstName, lastName })} className="w-full sm:w-auto">
           Continue to the first quiz
         </Button>
       </div>

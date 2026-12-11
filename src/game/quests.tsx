@@ -156,7 +156,7 @@ function Sidebar() {
         <span className="font-bold text-quests-ink">Your goals</span>
         <button
           type="button"
-          className="min-h-8 bg-transparent text-sm font-semibold text-quests-ink underline"
+          className="min-h-11 bg-transparent text-sm font-semibold text-quests-ink underline md:min-h-8"
           onClick={() => {
             setGame(questsPayload({ ...quests, returnScreen: state.screen }))
             goTo('goals')
@@ -226,6 +226,7 @@ function GoalsScreen() {
   }
 
   const finish = () => {
+    if (chosen.size !== MAX_CHOSEN_GOALS) return
     const list = GOALS.map(goal => goal.id).filter(id => chosen.has(id)).slice(0, MAX_CHOSEN_GOALS)
     const earned = earnedGoals(state, list).map(goal => goal.id)
     const returnScreen = quests.returnScreen
@@ -243,16 +244,16 @@ function GoalsScreen() {
       <Eyebrow>Before you start</Eyebrow>
       <h1 className="m-0 mb-2 font-serif text-[30px] font-bold">Choose your goals</h1>
       <p className="m-0 mb-4 text-ink-secondary">
-        This lesson includes optional goals. Pick challenges to work toward while you read and take the quizzes. When you complete a chosen goal, you earn its badge.
+        Pick {MAX_CHOSEN_GOALS} goals to work toward while you read and take the quizzes. When you complete a chosen goal, you earn its badge.
       </p>
       <ul className="m-0 mb-5 list-none rounded-2xl border border-quests-card-border bg-quests-card p-5 text-quests-body">
         <li className="relative m-0 mb-3 pl-6 text-[15px] leading-snug">
           <span aria-hidden className="absolute top-1.5 left-0 size-2 rounded-full bg-quests-accent" />
-          Choose up to {MAX_CHOSEN_GOALS} goals. You can skip for now, or change them later from the sidebar.
+          Choose {MAX_CHOSEN_GOALS} goals to continue. You can change them later from the sidebar.
         </li>
         <li className="relative m-0 mb-3 pl-6 text-[15px] leading-snug">
           <span aria-hidden className="absolute top-1.5 left-0 size-2 rounded-full bg-quests-accent" />
-          Badges only unlock for goals you selected — meeting a goal you didn’t pick doesn’t award it.
+          Badges only unlock for goals you selected - meeting a goal you didn't pick doesn't award it.
         </li>
         <li className="relative m-0 pl-6 text-[15px] leading-snug">
           <span aria-hidden className="absolute top-1.5 left-0 size-2 rounded-full bg-quests-accent" />
@@ -261,7 +262,7 @@ function GoalsScreen() {
       </ul>
       <p className="m-0 mb-6 text-sm font-semibold text-quests-ink" aria-live="polite">
         {count} of {MAX_CHOSEN_GOALS} selected
-        {atLimit ? ' | deselect one to pick a different goal' : ''}
+        {atLimit ? ' | deselect one to pick a different goal' : ` | pick ${MAX_CHOSEN_GOALS - count} more to continue`}
       </p>
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {GOALS.map(goal => {
@@ -292,8 +293,8 @@ function GoalsScreen() {
         })}
       </div>
       <div className="flex justify-end">
-        <Button variant={count ? 'primary' : 'secondary'} onClick={finish}>
-          {count ? (quests.returnScreen ? 'Back to the lesson' : 'Start the lesson') : 'Skip goals for now'}
+        <Button disabled={count !== MAX_CHOSEN_GOALS} onClick={finish} className="w-full sm:w-auto">
+          {quests.returnScreen ? 'Back to the lesson' : 'Start the lesson'}
         </Button>
       </div>
     </Card>

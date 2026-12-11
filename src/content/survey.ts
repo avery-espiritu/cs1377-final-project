@@ -16,7 +16,7 @@ const open = (id: string, text: string): SurveyItem => ({ id, text, kind: 'open'
 export const SHARED_SURVEY: SurveyItem[] = [
   scale('s-1', 'I felt like I was competing with others.'),
   scale('s-2', 'I felt pressured by time.'),
-  scale('s-3', 'I was working toward goals I chose.'),
+  scale('s-3', 'I was working toward goals I set (in my head or during the lesson).'),
   scale('s-4', 'I enjoyed this activity.'),
   scale('s-5', 'I put a lot of effort into this.'),
   scale('s-6', "The app's features helped me learn the material."),
@@ -25,7 +25,7 @@ export const SHARED_SURVEY: SurveyItem[] = [
 export const CONTROL_SURVEY: SurveyItem[] = [
   scale('sc-1', 'I would have liked more motivating features.'),
   scale('sc-2', 'I stayed engaged without them.'),
-  open('sc-open', 'What would have kept you more engaged?'),
+  open('sc-open', 'Which features would have kept you more engaged with the lesson?'),
 ]
 
 export const LEADERBOARD_SURVEY: SurveyItem[] = [

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ProgressBar } from './ProgressBar.tsx'
 
@@ -19,12 +20,12 @@ type LessonLayoutProps = {
   onRead: (topic: number) => void
   onQuiz: (topic: number) => void
   title?: string
-  /** Game cards (leaderboard, goals, timer score) shown above the outline. */
+  /** Game cards (leaderboard, goals, timer score) shown above the outline. Always visible, on every screen size. */
   sidebarExtra?: ReactNode
   children: ReactNode
 }
 
-const outlineButton = 'min-h-8 rounded-lg border px-3 text-[13px] font-semibold disabled:cursor-not-allowed'
+const outlineButton = 'min-h-11 rounded-lg border px-3.5 text-[13px] font-semibold disabled:cursor-not-allowed md:min-h-8 md:px-3'
 
 function outlineButtonStyle(on: boolean, locked: boolean) {
   if (on) return 'cursor-pointer border-primary bg-primary text-white'
@@ -33,12 +34,22 @@ function outlineButtonStyle(on: boolean, locked: boolean) {
 }
 
 export function LessonLayout({ items, current, progress, onRead, onQuiz, title = 'The Great Emu War', sidebarExtra, children }: LessonLayoutProps) {
+  const [outlineOpen, setOutlineOpen] = useState(false)
   const percent = Math.round(Math.min(1, Math.max(0, progress)) * 100)
   return (
-    <div className="flex flex-wrap items-start gap-6">
-      <aside className="flex max-w-[320px] flex-[1_1_260px] flex-col gap-4">
+    <div className="flex flex-wrap items-start gap-4 md:gap-6">
+      <aside className="flex w-full flex-col gap-3 md:max-w-[320px] md:flex-[1_1_260px] md:gap-4">
         {sidebarExtra}
-        <nav aria-label="Lesson outline" className="rounded-2xl border border-card-border bg-white p-4">
+        <button
+          type="button"
+          aria-expanded={outlineOpen}
+          onClick={() => setOutlineOpen(open => !open)}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-card-border bg-white px-3.5 py-2 text-left text-sm font-semibold text-ink md:hidden"
+        >
+          <span>Lesson outline | {percent}%</span>
+          <span className="shrink-0 text-xs font-semibold text-muted">{outlineOpen ? 'Hide ▴' : 'Show ▾'}</span>
+        </button>
+        <nav aria-label="Lesson outline" className={`${outlineOpen ? 'block' : 'hidden md:block'} rounded-2xl border border-card-border bg-white p-4`}>
           <div className="mb-1 font-serif text-base font-semibold">{title}</div>
           <div className="mb-3.5">
             <ProgressBar value={progress} label={`Lesson progress | ${percent}%`} />
