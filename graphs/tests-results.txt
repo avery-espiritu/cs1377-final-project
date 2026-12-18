@@ -1,0 +1,29 @@
+(base) averyespiritu@Averys-MacBook-Air-2342 graphs % python tests.py
+ANOVA:
+Score gain:               F = 0.05, p = 0.984
+Practice accuracy:        F = 1.95, p = 0.143
+Lesson time:              F = 0.30, p = 0.825
+
+Survey:
+  Felt competitive:         F = 9.25, p = 0.000
+  Felt time pressure:       F = 2.01, p = 0.134
+  Enjoyed it:               F = 0.75, p = 0.532
+  Features helped me learn: F = 1.55, p = 0.223
+
+Kruskal-Wallis:
+Score gain:               H = 0.21, p = 0.976
+Practice accuracy:        H = 3.10, p = 0.376
+Lesson time:              H = 1.11, p = 0.774
+
+Survey:
+  Felt competitive:         H = 17.07, p = 0.001
+  Felt time pressure:       H = 5.56, p = 0.135
+  Enjoyed it:               H = 2.58, p = 0.461
+  Features helped me learn: H = 4.44, p = 0.218
+
+Paired t-test (pre vs final quiz)
+All:                      t = 9.60, p = 0.000
+  Control:                t = 5.23, p = 0.001
+  Leaderboard:            t = 5.66, p = 0.000
+  Quests:                 t = 4.15, p = 0.004
+  Timed:                  t = 3.94, p = 0.004
